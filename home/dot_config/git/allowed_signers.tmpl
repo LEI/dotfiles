@@ -1,0 +1,28 @@
+{{- /* One line per ssh-signing git account, OpenSSH allowed_signers format */ -}}
+{{- /* Signs only accounts whose git data sets an ssh signingkey; none by default */ -}}
+{{- if hasKey $ "git" -}}
+{{-   range $accountName := sortAlpha (keys $.git) -}}
+{{-     $account := index $.git $accountName -}}
+{{-     $signingKey := "" -}}
+{{-     if hasKey $account "signingkey" -}}
+{{-       $signingKey = $account.signingkey -}}
+{{-     end -}}
+{{-     $sshFormat := and $signingKey (or (hasPrefix "ssh-" $signingKey) (hasSuffix ".pub" $signingKey) (contains "/" $signingKey)) -}}
+{{-     if $sshFormat -}}
+{{-       $pubKey := "" -}}
+{{-       if hasPrefix "ssh-" $signingKey -}}
+{{-         $pubKey = $signingKey -}}
+{{-       else -}}
+{{-         $path := hasPrefix "~/" $signingKey | ternary (joinPath $.chezmoi.homeDir (trimPrefix "~/" $signingKey)) $signingKey -}}
+{{-         if stat $path -}}
+{{-           $pubKey = include $path | trim -}}
+{{-         end -}}
+{{-       end -}}
+{{-       if $pubKey -}}
+{{-         printf "%s %s\n" ($account.email | trim) $pubKey -}}
+{{-       else -}}
+{{-         warnf (printf "allowed_signers: empty signingkey for %s" $accountName) -}}
+{{-       end -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
