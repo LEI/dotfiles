@@ -4,5 +4,8 @@ packages:
     enabled: "{{ .features.goss }}"
     nameOverwrite:
       arch: '{{ eq .chezmoi.arch "arm64" | ternary "goss" "goss-bin" }}'
+      # asdf:raimon49/asdf-goss expects a bare goss-<platform>-<arch> asset,
+      # dropped from goss releases after v0.4.0 in favor of versioned tarballs
+      mise: github:goss-org/goss
     # mise: android, darwin, fedora, ubuntu
     type: '{{ and (eq .osIDLike "arch") (ne .chezmoi.arch "arm64") | ternary "aur" "mise" }}'
