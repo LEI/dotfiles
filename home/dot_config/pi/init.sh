@@ -20,12 +20,14 @@ pi-compose() {
 }
 
 # Rebuild and start detached by default
-pi-up() {
+# Subshell so the on-demand brave key reaches the container env only, never the interactive shell
+pi-up() (
+  eval "$(keystore export BRAVE_API_KEY brave default 2>/dev/null)"
   if [ $# -eq 0 ]; then
     set -- --build --detach
   fi
   pi-compose up "$@" # --quiet-build --quiet-pull
-}
+)
 
 pi-attach() {
   echo "Detach with ^P^Q" >&2
