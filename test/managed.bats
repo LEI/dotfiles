@@ -392,3 +392,73 @@ setup() {
   [ ! -e "$dir/stale-source" ] || fail "apply cycle kept a symlink whose source is gone"
   [ ! -e "$dir/dropped-name" ] || fail "apply cycle kept a symlink no longer in the desired set"
 }
+
+# Mirror prune_resource_files from run_onchange_after_publish-opkg.sh.tmpl,
+# rm stands in for trash since the fixture is throwaway. subdir is globbed at
+# runtime under each pkg src dir, mirroring the template's runtime re-glob.
+_prune_resource_files_fixture() {
+  prune_resource_files() {
+    local dir="$1" subdir="$2" src pkg_file file name desired=" "
+    for src in "${PKG_SRC_DIRS[@]}"; do
+      for pkg_file in "$src/$subdir"/*.md; do
+        [ -e "$pkg_file" ] || continue
+        desired="$desired${pkg_file##*/} "
+      done
+    done
+    case "$desired" in
+    " ") return 0 ;;
+    esac
+    for file in "$dir"/*.md; do
+      [ -e "$file" ] || continue
+      [ -f "$file" ] || continue
+      [ -L "$file" ] && continue
+      name="${file##*/}"
+      case "$desired" in
+      *" $name "*) continue ;;
+      esac
+      rm "$file"
+    done
+  }
+}
+
+# bats test_tags=opkg
+@test "opkg: resource prune removes orphaned agent and command files, keeps symlinks" {
+  local dir="$BATS_TEST_TMPDIR/resource-fixture"
+  local pkg_src="$BATS_TEST_TMPDIR/pkg-src"
+  mkdir -p "$dir" "$pkg_src/agents"
+
+  # keep.md: provided by the installed package, kept
+  : >"$dir/keep.md"
+  : >"$pkg_src/agents/keep.md"
+  # orphan.md: no longer provided by any installed package, pruned
+  : >"$dir/orphan.md"
+  # symlink.md: a rules/skills-style symlink, never touched by the resource prune
+  ln -s "$dir/keep.md" "$dir/symlink.md"
+
+  _prune_resource_files_fixture
+  local PKG_SRC_DIRS=("$pkg_src")
+  prune_resource_files "$dir" "agents"
+
+  [ -f "$dir/keep.md" ] || fail "prune removed a file still in the desired set"
+  [ ! -e "$dir/orphan.md" ] || fail "prune kept a file no longer in the desired set"
+  [ -L "$dir/symlink.md" ] || fail "prune touched a symlink, it must only prune regular files"
+}
+
+# bats test_tags=opkg
+@test "opkg: resource prune skips deletion entirely when the desired set is empty" {
+  local dir="$BATS_TEST_TMPDIR/resource-fixture-empty"
+  local pkg_src="$BATS_TEST_TMPDIR/pkg-src-empty"
+  mkdir -p "$dir" "$pkg_src/agents"
+
+  # Live files, but no installed package currently provides any agent .md file:
+  # this must NOT be treated as "everything is an orphan".
+  : >"$dir/live-one.md"
+  : >"$dir/live-two.md"
+
+  _prune_resource_files_fixture
+  local PKG_SRC_DIRS=("$pkg_src")
+  prune_resource_files "$dir" "agents"
+
+  [ -f "$dir/live-one.md" ] || fail "prune deleted a live file when the desired set was empty"
+  [ -f "$dir/live-two.md" ] || fail "prune deleted a live file when the desired set was empty"
+}

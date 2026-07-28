@@ -167,6 +167,66 @@ done
 {{- end }}
 {{- end }}
 
+{{- /* Resource dirs [{feature, dir}] that install_resource writes agent/command .md files into. */ -}}
+{{- $resourceBases := list -}}
+{{- if .features.claude -}}
+{{-   $resourceBases = append $resourceBases (dict "feature" "claude" "agents" (joinPath .chezmoi.homeDir ".claude/agents") "commands" (joinPath .chezmoi.homeDir ".claude/commands")) -}}
+{{- end -}}
+{{- if .features.opencode -}}
+{{-   $resourceBases = append $resourceBases (dict "feature" "opencode" "agents" (joinPath .chezmoi.homeDir ".config/opencode/agents") "commands" (joinPath .chezmoi.homeDir ".config/opencode/commands")) -}}
+{{- end -}}
+{{- if $resourceBases }}
+{{- $resourcePkgs := list (dict "name" "local" "src" (joinPath .chezmoi.homeDir ".openpackage/packages/local")) -}}
+{{- $resourcePkgs = concat $resourcePkgs (includeTemplate "opkg-marketplace-packages.tmpl" . | fromJson) -}}
+{{- $pkgSrcDirs := list -}}
+{{- range $entry := $resourcePkgs -}}
+{{-   $pkgSrcDirs = append $pkgSrcDirs ($entry.src | quote) -}}
+{{- end }}
+
+# Prune orphans: trash a resource .md file no longer provided by any installed package.
+# Symlinks (rules/skills dirs) are untouched, only regular files are candidates.
+# The desired set is recomputed here at runtime, by re-globbing the package source
+# dirs, rather than baked in at template render time, so a package installed or
+# removed between render and this script running is still reflected accurately.
+# subdir is "agents" or "commands", matching each package's src layout.
+prune_resource_files() {
+  dir="$1" subdir="$2"
+  desired=" "
+  for src in {{ join " " $pkgSrcDirs }}; do
+    for pkg_file in "$src/$subdir"/*.md; do
+      [ -e "$pkg_file" ] || continue
+      desired="$desired${pkg_file##*/} "
+    done
+  done
+  # Filenames with spaces are not supported by this space-delimited desired set,
+  # unlikely for opkg-managed agent/command basenames.
+  case "$desired" in
+  " ")
+    # No package currently provides any file for this subdir. Rather than treat
+    # every file as an orphan, skip pruning entirely: an empty desired set is far
+    # more likely a transient render gap than a real full removal.
+    return 0
+    ;;
+  esac
+  for file in "$dir"/*.md; do
+    [ -e "$file" ] || continue
+    [ -f "$file" ] || continue
+    [ -L "$file" ] && continue
+    name="${file##*/}"
+    case "$desired" in
+    *" $name "*) continue ;;
+    esac
+    # These dirs are opkg-managed, so a user-placed .md file here does not persist.
+    msg "Removing orphaned opkg resource file: $file"
+    trace trash "$file"
+  done
+}
+{{- range $base := $resourceBases }}
+prune_resource_files {{ $base.agents | quote }} "agents"
+prune_resource_files {{ $base.commands | quote }} "commands"
+{{- end }}
+{{- end }}
+
 # Clean up workspace created by opkg
 workspace="$CHEZMOI_WORKING_TREE/.openpackage"
 if [ -e "$workspace" ]; then
