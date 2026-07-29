@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": ".packages.yaml manifest",
+  "description": "Package declarations consumed by packages-data.yaml.tmpl, get-packages.json.tmpl, and filter-packages.json.tmpl. Values may be chezmoi Go-template expressions rendered before the pipeline sees them, so this schema validates shape, not rendered content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["packages"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "enabled": {
+      "description": "File-level gate; skips the whole manifest when false",
+      "$ref": "#/$defs/enabled"
+    },
+    "packages": {
+      "type": "object",
+      "additionalProperties": {
+        "description": "Null is a bare key with no overrides, defaulting name to the map key and type to defaultType (filter-packages.json.tmpl treats nil as an empty object)",
+        "oneOf": [
+          { "type": "null" },
+          { "$ref": "#/$defs/package" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "enabled": {
+      "description": "Bool or a template-expression string; empty string and literal \"false\" are falsy",
+      "type": ["boolean", "string"]
+    },
+    "managerType": {
+      "description": "Package manager routed to by type/managers/nameOverwrite keys",
+      "type": "string",
+      "enum": [
+        "apk",
+        "apt",
+        "aur",
+        "brew",
+        "cargo",
+        "cask",
+        "dnf",
+        "flatpak",
+        "gem",
+        "go",
+        "mas",
+        "mise",
+        "npm",
+        "pacman",
+        "pip",
+        "pipx",
+        "rpm",
+        "scoop",
+        "termux",
+        "uv",
+        "winget",
+        "zypper"
+      ]
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "description": "Overrides the map key as the package identifier; space-separated to bundle multiple packages (mas excluded)",
+          "type": "string"
+        },
+        "nameOverwrite": {
+          "description": "Per-manager or per-OS name override, resolved osID > osIDLike > packageType (filter-packages.json.tmpl); keys are an open osID/osIDLike/manager vocabulary, not enumerable here",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "description": "Routes to one package manager; mutually exclusive with managers. Literal values are a managerType, but the field is commonly a template expression, so this stays a loose string",
+          "type": "string"
+        },
+        "managers": {
+          "description": "Per-OS-family manager routing, resolved osIDLike > osID > _default; mutually exclusive with type. Keys are an open osIDLike/osID vocabulary plus _default, not enumerable here",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "enabled": {
+          "description": "Package-level gate; skips this entry when false",
+          "$ref": "#/$defs/enabled"
+        },
+        "version": {
+          "description": "Appended as @version for brew/cargo/go/npm/uv; kept as a separate field for mise/winget; ignored (with a warning) elsewhere",
+          "type": "string"
+        },
+        "minimum_release_age": {
+          "description": "mise-only: minimum release age before a version is considered installable (e.g. \"0d\")",
+          "type": "string"
+        },
+        "before_script": {
+          "description": "Shell script inlined before install, shares the install script's shell context",
+          "type": "string"
+        },
+        "after_script": {
+          "description": "Shell script inlined after install, shares the install script's shell context",
+          "type": "string"
+        },
+        "system": {
+          "description": "true installs the service system-wide (sudo, system service manager); absent or false is user scope",
+          "type": "boolean"
+        },
+        "restart_service": {
+          "description": "Consumed by launchd.goss.yaml.tmpl to generate service-running checks; false, or an Ansible-style handler string such as \":changed\"",
+          "type": ["boolean", "string"]
+        },
+        "link": {
+          "description": "brew link flag for keg-only formulae",
+          "type": "boolean"
+        },
+        "description": {
+          "description": "Human-readable label; not consumed by the install pipeline",
+          "type": "string"
+        },
+        "command": {
+          "description": "Binary or CLI name when it differs from the package name; not consumed by the install pipeline",
+          "type": "string"
+        },
+        "id": {
+          "description": "Mac App Store numeric app ID, used with type: mas",
+          "type": ["integer", "string"]
+        }
+      }
+    }
+  }
+}

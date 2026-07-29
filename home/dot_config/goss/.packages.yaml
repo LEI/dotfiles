@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   goss:
     enabled: "{{ .features.goss }}"

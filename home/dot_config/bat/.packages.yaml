@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   bat:
     enabled: "{{ .features.bat }}"

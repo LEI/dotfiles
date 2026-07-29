@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   aerc:
     enabled: "{{ .features.mail }}"

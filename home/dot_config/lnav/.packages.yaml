@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   lnav:
     enabled: '{{ and (ne .os "windows") (ne .profile "minimal") }}'

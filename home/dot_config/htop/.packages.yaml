@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   htop:
     enabled: '{{ and (ne .os "windows") (ne .profile "minimal") }}'

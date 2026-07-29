@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   # neovide:
   #   enabled: '{{ and .features.neovim (eq .osIDLike "darwin") (not .headless) }}'

@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 enabled: "{{ .features.goose }}"
 packages:
   block-goose-cli:

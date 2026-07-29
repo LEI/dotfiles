@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   zsh:
     enabled: '{{ and .features.zsh (ne .os "windows") }}'

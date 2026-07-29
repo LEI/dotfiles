@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   hyperfine:
     enabled: '{{ and (eq .osIDLike "arch" "darwin" "fedora") .gui }}'

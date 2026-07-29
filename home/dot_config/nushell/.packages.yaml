@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   nushell:
     enabled: '{{ and .features.nushell (not (eq .osIDLike "debian")) }}'

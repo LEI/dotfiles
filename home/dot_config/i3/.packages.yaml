@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   arc-gtk-theme:
     enabled: '{{ and .features.i3 (ne .osIDLike "debian") }}'

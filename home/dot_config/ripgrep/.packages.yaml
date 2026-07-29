@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   ripgrep:
     enabled: "{{ .features.ripgrep }}"

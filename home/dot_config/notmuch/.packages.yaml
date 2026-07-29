@@ -1,4 +1,5 @@
 ---
+$schema: schema/packages.schema.json
 packages:
   notmuch:
     enabled: "{{ .features.mail }}"
