@@ -152,6 +152,8 @@
 	path = {{ $name }}.ini
 [includeIf "hasconfig:remote.*.url:https://{{ $account.host }}/*/**"]
 	path = {{ $name }}.ini
+[includeIf "hasconfig:remote.*.url:ssh://git@{{ $account.host }}/*/**"]
+	path = {{ $name }}.ini
 {{- end }}
 
 {{- if lookPath "git-absorb" | isExecutable }}
