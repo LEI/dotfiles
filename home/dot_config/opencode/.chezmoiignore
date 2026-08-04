@@ -9,4 +9,7 @@ opencode-notifier-state.json
 package-lock.json
 package.json
 
+# opkg-populated resource dir (files ignored via opkg-managed.tmpl below)
+agents
+
 {{ includeTemplate "opkg-managed.tmpl" . -}}

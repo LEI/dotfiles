@@ -55,6 +55,13 @@ plugins/plugin-catalog-cache.json
 # Runtime-generated (chezmoi marketplace's local plugin extracts skills here)
 plugins/chezmoi/plugins/local/skills
 
+# Runtime-populated dirs, ignored so chezmoi does not report them unmanaged:
+# agents, commands from opkg (files ignored via opkg-managed.tmpl below),
+# security from the agent-sdk plugin venv
+agents
+commands
+security
+
 {{ includeTemplate "opkg-managed.tmpl" . -}}
 rules/local
 {{- if hasKey .claude "marketplaces" }}
