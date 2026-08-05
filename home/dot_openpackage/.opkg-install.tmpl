@@ -42,9 +42,11 @@ publish_package() {
   fi
 }
 
-# Per-resource install: a whole-package install auto-namespaces resources
-# (e.g. ~/.claude/agents/local-search.md); per-resource keeps natural paths.
-install_resource() {
+# Naming resources avoids the auto-namespacing a whole-package install applies
+# (e.g. ~/.claude/agents/local-search.md), keeping natural paths. Batch every
+# resource of a package into one call so opkg loads the package once, not once
+# per resource.
+install_resources() {
   name="$1"
   shift
   opkg install --local{{ $platformArgs }} \
@@ -59,11 +61,16 @@ exit_code=0
 publish_package {{ $entry.name | quote }} {{ $entry.src | quote }} || exit_code=1
 {{- end }}
 {{ range $entry := $packages }}
+{{- $agents := list }}
 {{- range glob (joinPath $entry.src "agents/*.md") }}
-install_resource {{ $entry.name | quote }} --agents {{ base . | trimSuffix ".md" | quote }} || exit_code=1
+{{- $agents = append $agents (base . | trimSuffix ".md") }}
 {{- end }}
+{{- $commands := list }}
 {{- range glob (joinPath $entry.src "commands/*.md") }}
-install_resource {{ $entry.name | quote }} --commands {{ base . | trimSuffix ".md" | quote }} || exit_code=1
+{{- $commands = append $commands (base . | trimSuffix ".md") }}
+{{- end }}
+{{- if or $agents $commands }}
+install_resources {{ $entry.name | quote }}{{ if $agents }} --agents{{ range $agents }} {{ . | quote }}{{ end }}{{ end }}{{ if $commands }} --commands{{ range $commands }} {{ . | quote }}{{ end }}{{ end }} || exit_code=1
 {{- end }}
 echo "Package {{ $entry.name }} published and installed"
 {{ end }}
