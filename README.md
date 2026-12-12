@@ -23,7 +23,7 @@ Drop `?ref=next` once `next` becomes `main`.
 It clones the repo into `~/.config/mise`, installs the tools, applies the dotfiles and runs the `bootstrap` task, the module smoke checks.
 Run `mise bootstrap --update` to pull the changes and apply them, a plain `mise bootstrap` keeps the checkout at its current commit.
 
-The sets `workstation` and `server` are in `miserc.toml`, which selects `workstation` by default, `server` leaves out the `starship` and `vm` modules among others.
+The sets `workstation` and `server` are in `miserc.toml`, which selects `workstation` by default on macOS or when a desktop session file is installed and `server` otherwise, `server` leaves out the `starship` and `vm` modules among others.
 For another set, such as `server`, or a list of modules, add `-E <envs> --save-env`: it writes the choice to the untracked `~/.config/mise/miserc.local.toml`.
 Host traits such as `ostree` are detected on each run and added to every set, see [docs/modules.md](docs/modules.md#modules).
 

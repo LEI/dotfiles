@@ -13,9 +13,23 @@
 {%- endif %}
 {%- if env.CI is defined and env.CI == "true" %}
 {%- set traits = traits ~ ', "ci"' %}
-{%- endif -%}
-# Default profile, override it in the untracked miserc.local.toml or with -E
-env = ["workstation"]
+{%- endif %}
+{#- The default set is workstation on macOS or when a desktop session file is installed,
+    else server, a stable filesystem signal and never a session variable.
+    Tera cannot list a directory and base images ship the session directories empty,
+    so the common session files are probed instead #}
+{%- set default_set = "server" %}
+{%- if os() == "macos" %}
+{%- set default_set = "workstation" %}
+{%- endif %}
+{%- for session in ["wayland-sessions/gnome", "wayland-sessions/plasma", "wayland-sessions/sway", "xsessions/cinnamon", "xsessions/gnome-xorg", "xsessions/plasmax11", "xsessions/ubuntu", "xsessions/xfce"] %}
+{%- if ("/usr/share/" ~ session ~ ".desktop") is exists %}
+{%- set_global default_set = "workstation" %}
+{%- endif %}
+{%- endfor -%}
+# Default profile, workstation on macOS or with a desktop session, else server
+# Override it in the untracked miserc.local.toml or with -E
+env = ["{{ default_set }}"]
 
 # Platform envs such as macos and linux load mise.<os>.toml files automatically
 auto_env = true

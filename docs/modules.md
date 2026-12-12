@@ -35,7 +35,7 @@
 - No other profile mechanism exists.
 - `mise.dev.lock` locks the repo's own dev tooling (`MISE_ENV=dev`) and is committed.
 - The global lock is per machine: `lockfile = true` in the base config writes `mise.lock` into the checkout, and it is gitignored.
-- Sets: the module lists of `workstation` (the default) and `server` are in `miserc.toml`, and mise 2026.11.1 or later expands a set one level, so the local `env` replaces any shared one.
+- Sets: the module lists of `workstation` and `server` are in `miserc.toml`, which picks the default with no stored state: `workstation` on macOS or when a common desktop session file exists under `/usr/share/wayland-sessions` or `/usr/share/xsessions`, else `server`, so a container or a headless host defaults to `server`; Tera cannot list a directory and some base images ship those directories empty, hence the probe of named session files (gnome, plasma, sway, cinnamon, xfce, ubuntu), and a window manager with another session file needs `-E workstation`; and mise 2026.11.1 or later expands a set one level, so the local `env` replaces any shared one.
 - Change the profile with `env = [...]` in `miserc.local.toml` or `-E <envs> --save-env` at bootstrap, for example `-E server`.
 - Host traits: `miserc.toml` is a whole-file Tera template that appends `ostree` (`/run/ostree-booted`), `wsl`, `container` and `ci` to every set when the host has them, with no stored state.
 - A trait is an env name: `conf.d/system/mise.<trait>.toml` loads on hosts that have it, and only `ostree` has a file so far, the others are harmless names that `check:env` accepts.
