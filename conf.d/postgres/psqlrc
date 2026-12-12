@@ -1,0 +1,9 @@
+-- Silence the startup echo of the settings below
+\set QUIET on
+-- Show the elapsed time of each statement
+\timing on
+-- More than the default 500 entries
+\set HISTSIZE 65536
+-- Box drawing characters instead of ASCII
+\pset linestyle unicode
+\unset QUIET

@@ -1,8 +1,23 @@
+# psql itself comes from the projects that need it
 [tools]
 # Needs the psycopg extra to connect
 "pypi:pg_activity" = { version = "latest", extras = ["psycopg"] }
 uv = "latest"
 
+[dotfiles]
+"~/.config/psql/psqlrc" = "psqlrc"
+
+# psql does not create the directory of its history file
+# A directory key is not templated, so it is the default state home
+[bootstrap.directories."~/.local/state/psql"]
+
+[env]
+PSQLRC = "{{ env.XDG_CONFIG_HOME | default(value=env.HOME ~ '/.config') }}/psql/psqlrc"
+PSQL_HISTORY = "{{ env.XDG_STATE_HOME | default(value=env.HOME ~ '/.local/state') }}/psql/history"
+
 [tasks."check:postgres"]
-description = "Smoke check: pg_activity is installed"
-run = "pg_activity --version"
+description = "Smoke check: pg_activity is installed and the psqlrc is deployed"
+run = '''
+pg_activity --version
+test -f "${XDG_CONFIG_HOME:-$HOME/.config}/psql/psqlrc"
+'''

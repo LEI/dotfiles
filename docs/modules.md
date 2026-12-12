@@ -159,7 +159,9 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - Each `pypi:` module also declares `uv = "latest"`, which the pypi backend installs with, so it works without `python`; keep the same version as `python`, since the last loaded entry wins.
 - `pipx:` is the older name of the `pypi:` backend.
 - `code`: opt-in code analysis with `lizard` (`pypi:`) and `scc` (the `aqua:` backend, not in the mise registry), their config stays in each project, checked by `check:code`.
-- `postgres`: `pg_activity` with the `psycopg` extra.
+- `postgres`: `pg_activity` with the `psycopg` extra, and a psql startup file linked from `conf.d/postgres/psqlrc` to `~/.config/psql/psqlrc` (`\timing`, a larger `HISTSIZE`, unicode table lines), with `PSQLRC` and `PSQL_HISTORY` exported by `[env]` to the XDG config and state paths, `psql` itself comes from the projects.
+  - psql expands `~` in both variables but does not create the history directory ([psql docs](https://www.postgresql.org/docs/current/app-psql.html), verified 2026-12-12), so `[bootstrap.directories]` creates `~/.local/state/psql`; a directory key is not templated, so a custom `XDG_STATE_HOME` needs its own `psql` directory.
+  - `\timing` also prints `Time:` lines in `psql -c` output, use `-X` in scripts.
 - `notebook`: terminal notebooks with `euporie` and `ipykernel` in its environment, so a local Python kernel works, checked by `check:notebook`.
 - Never added: `mermaid-cli`, which needs a npm trust policy exclusion and pulls a full Chromium.
 - `secrets`: `bitwarden-secrets-manager`.
