@@ -17,7 +17,7 @@ setup() {
 }
 
 @test "ripgrep config renders without rg and drops only the version-gated option" {
-	MISE_ENV=ripgrep run "$render" --home "$scratch_home" apply
+	run "$render" --home "$scratch_home" --env ripgrep apply
 	[ "$status" -eq 0 ]
 	config="$scratch_home/.config/ripgrep/config"
 	[ -f "$config" ]
@@ -62,7 +62,7 @@ setup() {
 }
 
 @test "dotfile records land in the scratch state, never the real one" {
-	MISE_ENV=ripgrep run "$render" --home "$scratch_home" apply
+	run "$render" --home "$scratch_home" --env ripgrep apply
 	[ "$status" -eq 0 ]
 	compgen -G "$scratch_home/.local/state/mise/dotfiles/targets/*" >/dev/null
 }

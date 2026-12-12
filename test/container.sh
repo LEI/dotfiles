@@ -1,5 +1,4 @@
 #!/bin/sh
-#MISE description="Apply the repo in a throwaway container as a non-root user"
 #USAGE flag "-e --engine <engine>" env="CONTAINER_ENGINE" default="docker" help="Container engine" {
 #USAGE   choices "docker" "podman"
 #USAGE }

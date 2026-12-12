@@ -1,5 +1,4 @@
 #!/bin/sh
-#MISE description="Time shell startup and mise activate with hyperfine"
 #USAGE flag "--baseline" help="Add an empty scratch home to the same table"
 # Time shell startup and `mise activate` with hyperfine, runs as plain sh without the flag
 set -eu

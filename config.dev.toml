@@ -18,7 +18,7 @@ run = "bats test"
 dir = "{{cwd}}"
 
 # Applies the repo in a container, so it is not part of the test aggregate
-# The flags come from the #USAGE headers of the script, a file = task ignores its #MISE header
+# The flags come from the #USAGE headers of the script, the description is only set here
 [tasks."test:container"]
 description = "Apply the repo in a throwaway container as a non-root user"
 alias = "test:ct"
@@ -26,12 +26,10 @@ file = "{{mise_config_dir}}/test/container.sh"
 
 [tasks."lint:templates"]
 description = "Render every dotfile template against a scratch home"
-# The script honours MISE_ENV, which is dev here, so unset it to render the modules
 # Stdout is the dry-run diff, only a render error on stderr fails
-run = 'env -u MISE_ENV "{{mise_config_dir}}/scripts/render-templates.sh" diff >/dev/null'
+run = '"{{mise_config_dir}}/scripts/render-templates.sh" diff >/dev/null'
 
-# The --baseline flag comes from the #USAGE header of the script, but a file = task ignores its
-# #MISE header, so the description is repeated here
+# The --baseline flag comes from the #USAGE header of the script, the description is only set here
 [tasks.bench]
 description = "Time shell startup and mise activate with hyperfine"
 file = "{{mise_config_dir}}/scripts/bench.sh"

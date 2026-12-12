@@ -35,8 +35,7 @@ repos:
     hooks:
       - id: templates
         name: render templates
-        # A MISE_ENV inherited from mise run would select the dev module only
-        entry: env -u MISE_ENV scripts/render-templates.sh
+        entry: scripts/render-templates.sh
         language: system
         files: ^(conf\.d/.*\.(tera|toml)|config(\.[a-z0-9-]+)?\.toml)$
         pass_filenames: false

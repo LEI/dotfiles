@@ -18,7 +18,7 @@ The layout and the module conventions are in [modules.md](modules.md), setup and
 
 - `mise run lint` runs `prek run --all-files` with `.pre-commit-config.yaml`: shellcheck and shfmt over the shell scripts, `detect-private-key` and gitleaks over the staged diff, `lint:templates`, and tombi against the SchemaStore schema of the mise configs.
 - `mise run lint:templates` renders every template of the modules that declare a `.tera` source against a scratch home and fails on a Tera error.
-- `scripts/render-templates.sh [--home DIR] [apply|diff]` owns that scratch isolation (home, XDG dirs, config dir, trust), `diff` is the default and `apply` deploys into the scratch home, kept when `--home DIR` names it; it honours a caller's `MISE_ENV`, so the task and the hook unset it, and the bats tests call it too.
+- `scripts/render-templates.sh [--home DIR] [--env LIST] [apply|diff]` owns that scratch isolation (home, XDG dirs, config dir, trust), `diff` is the default and `apply` deploys into the scratch home, kept when `--home DIR` names it; `--env LIST` picks the modules, else every module with a `.tera` source, and the caller's `MISE_ENV` is never read, so the task and the hook need no workaround and the bats tests pass `--env ripgrep`.
 - Run `prek install` once to also run them on commit.
 - CI also scans the committed history: `prek run --stage manual --all-files gitleaks-history`.
 
