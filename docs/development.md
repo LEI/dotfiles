@@ -5,7 +5,7 @@ The layout and the module conventions are in [modules.md](modules.md), setup and
 
 ## Tasks
 
-- The checkout is the global config dir, so the dev tooling and the repo-only tasks (`lint`, `lint:templates`, `test`) are the `config.dev.toml` module, loaded with `MISE_ENV=dev`: without it they exist on no host.
+- The checkout is the global config dir, so the dev tooling and the repo-only tasks (`lint`, `lint:templates`, `test`, `test:bats`, `test:container`, `bench`) are the `config.dev.toml` module, loaded with `MISE_ENV=dev`: without it they exist on no host.
 - On a host adopted with `mise bootstrap --adopt`, add `dev` to the `env` list in `miserc.local.toml`, or prefix commands with `MISE_ENV=dev`, then `mise install` once.
 - In a clone elsewhere, prefix commands with `MISE_CONFIG_DIR=$PWD MISE_ENV=dev` and run `mise trust` once.
 

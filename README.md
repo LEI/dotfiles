@@ -34,4 +34,5 @@ See [docs/modules.md](docs/modules.md) for conventions and the module list, and 
 
 ## Tasks
 
-The repo tasks (`lint`, `test`) load only with `MISE_ENV=dev`, see [docs/development.md](docs/development.md).
+The repo tasks (`lint`, `lint:templates`, `test`, `test:bats`, `test:container`, `bench`) load only with `MISE_ENV=dev`, see [docs/development.md](docs/development.md).
+`check:<module>` tasks are the host smoke checks of the enabled modules, run by `mise run check`.
