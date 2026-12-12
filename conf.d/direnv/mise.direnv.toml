@@ -1,9 +1,6 @@
-# Homebrew on macOS, the mise tool on every Linux, the same direnv everywhere
+# The system package manager installs direnv, only the winget id differs
 [bootstrap.packages]
-"brew:direnv" = { os = "macos" }
-
-[tools]
-direnv = { version = "latest", os = ["linux"] }
+direnv = { names = { winget = "direnv.direnv" } }
 
 [tasks."check:direnv"]
 description = "Smoke check: direnv is installed and prints its shell hooks"
