@@ -115,6 +115,14 @@ for shell in bash zsh; do
 	"$shell" -i -c alias | grep -q 'xdg-open' || fail "$shell lacks the linux open alias"
 done
 
+# Shell options and ls colors reach the interactive shells
+bash -i -c 'shopt globstar' | grep -q 'on$' || fail "bash lacks globstar"
+zsh -i -c 'setopt' | grep -q interactivecomments || fail "zsh lacks interactivecomments"
+for shell in bash zsh; do
+	# dircolors prints nothing for an unset or unknown TERM
+	TERM=xterm "$shell" -i -c 'printenv LS_COLORS' | grep -q 'di=' || fail "$shell lacks LS_COLORS"
+done
+
 mise bootstrap unapply sh bash zsh --dry-run
 # Dry run must leave links in place
 [ -L "$HOME/.profile" ] || fail "dry-run unapply removed .profile"

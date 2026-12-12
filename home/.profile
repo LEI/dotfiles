@@ -19,6 +19,13 @@ for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbre
 done
 unset brew
 
+# File type colors for completions, fd, tree, etc, g prefix is GNU coreutils on macOS
+if command -v dircolors >/dev/null 2>&1; then
+  eval "$(dircolors -b)"
+elif command -v gdircolors >/dev/null 2>&1; then
+  eval "$(gdircolors -b)"
+fi
+
 # ripgrep reads no config unless told; skip when the module is absent
 if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/ripgrep/config" ]; then
   export RIPGREP_CONFIG_PATH="${XDG_CONFIG_HOME:-$HOME/.config}/ripgrep/config"
