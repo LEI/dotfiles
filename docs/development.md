@@ -12,6 +12,7 @@ The layout and the module conventions are in [modules.md](modules.md), setup and
 ## Modules
 
 - A module is a folder under `conf.d/`: `mise.<module>.toml` is opt-in, enabled by listing the module in `env` or with `-E`, while `mise.macos.toml` and `mise.linux.toml` load on that platform through `auto_env` in `miserc.toml`.
+- A new `check:<module>` with a POSIX `run` also sets `run_windows`, see [modules.md](modules.md#modules).
 - Check a change with `MISE_CONFIG_DIR=$PWD mise -C $PWD config ls`, adding `-E server` to confirm the platform files still load.
 
 ## Lint

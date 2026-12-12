@@ -20,6 +20,11 @@
 - `check:env` (`scripts/check-env.sh`) fails the bootstrap when a name of the resolved `env` list is none of: a `conf.d/<name>` or `conf.d/<name>.local` folder, a `conf.d/*/mise.<name>.toml` file, a platform name, a host trait or a tag in `[bootstrap.packages]`, since mise ignores unknown env names silently.
 - The task passes the list with sets already expanded, so the script never parses `miserc.toml`.
 - The check of a single-OS module (`iterm2`) passes without probing on the other OS, as its tool is limited by `os`.
+- Scope: `system` holds host scope (root-owned files, sudo, host tools) in per-platform files, `macos` holds only user preferences.
+- A platform file loads only on its platform, so it carries no `uname` guard and no `os` key.
+- Windows: the repo is meant to skip cleanly there, untested on a real Windows host.
+  POSIX-only dotfiles (`bashrc`, `profile`, `inputrc`, `zshrc`) use `variants = [{ os = "unix" }]`, and `[bootstrap.files]` entries use `os = "unix"`.
+  A `check:<module>` task with a POSIX `run` sets `run_windows`: a real version check where the tool is installed on Windows (`rg --version`), else `run_windows = []`, which makes mise skip the task.
 - A host profile is only the `env` list of modules (mise exposes it as `MISE_ENV`), set in the untracked `miserc.local.toml` (see the `.example`).
 - A module is a folder: `conf.d/<module>/mise.<module>.toml` is opt-in, it loads only when `<module>` is in `env`.
 - `conf.d/<module>/mise.macos.toml` and `mise.linux.toml` load on that platform without being listed, as `miserc.toml` sets `auto_env = true` (mise loads them by default from 2027.6.0), and they also survive `-E <envs>`.
