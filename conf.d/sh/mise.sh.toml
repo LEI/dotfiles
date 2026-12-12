@@ -1,0 +1,14 @@
+[dotfiles]
+"~/.profile" = {}
+
+[env]
+LESS = "--chop-long-lines --no-init --quit-if-one-screen --IGNORE-CASE --RAW-CONTROL-CHARS"
+LESSSECURE = "1"
+LESSSECURE_ALLOW = "edit,examine,glob,osc8,pipe,shell,stop,tags"
+# Same path newer less defaults to, keeps ~/.lesshst out of HOME on older less
+LESSHISTFILE = "{{env.HOME}}/.local/state/lesshst"
+MANPAGER = "less -X"
+
+[tasks."check:sh"]
+description = "Smoke check: the deployed profile has valid syntax"
+run = 'sh -n "$HOME/.profile"'
