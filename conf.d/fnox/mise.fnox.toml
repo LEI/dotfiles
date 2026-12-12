@@ -7,3 +7,4 @@
 [tasks."check:fnox"]
 description = "Smoke check: fnox is installed and its config is valid, no secret is printed"
 run = "fnox --version && fnox check >/dev/null"
+run_windows = "fnox --version"

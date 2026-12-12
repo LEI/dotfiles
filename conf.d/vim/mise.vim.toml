@@ -12,3 +12,4 @@ position = "prepend"
 [tasks."check:vim"]
 description = "Smoke check: vim starts with the deployed vimrc without errors"
 run = 'vim -es -u "$HOME/.vimrc" +"qa!" </dev/null'
+run_windows = []

@@ -10,3 +10,4 @@ run = '''
 euporie-notebook --version
 find "$(mise where pypi:euporie)" -type d -name ipykernel -path '*/site-packages/*' -print -quit | grep -q .
 '''
+run_windows = "euporie-notebook --version"

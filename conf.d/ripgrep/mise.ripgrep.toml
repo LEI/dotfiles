@@ -8,3 +8,4 @@ ripgrep = { names = { winget = "BurntSushi.ripgrep.MSVC" } }
 [tasks."check:ripgrep"]
 description = "Smoke check: rg is installed and accepts its config"
 run = 'echo x | RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config" rg x >/dev/null'
+run_windows = "rg --version"

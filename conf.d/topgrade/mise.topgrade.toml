@@ -20,3 +20,4 @@ command -v timeout >/dev/null || { echo "timeout not found, topgrade config not 
 out="$(timeout 20 topgrade --config "$HOME/.config/topgrade/topgrade.toml" --dry-run --only git_repos </dev/null 2>&1 || true)"
 case "$out" in *"Failed to deserialize"*) echo "$out" >&2; exit 1 ;; esac
 '''
+run_windows = []

@@ -21,3 +21,4 @@ run = '''
 pg_activity --version
 test -f "${XDG_CONFIG_HOME:-$HOME/.config}/psql/psqlrc"
 '''
+run_windows = "pg_activity --version"

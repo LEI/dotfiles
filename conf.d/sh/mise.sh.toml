@@ -1,5 +1,5 @@
 [dotfiles]
-"~/.profile" = "profile"
+"~/.profile" = { source = "profile", variants = [{ os = "unix" }] }
 
 [env]
 LESS = "--chop-long-lines --no-init --quit-if-one-screen --IGNORE-CASE --RAW-CONTROL-CHARS"
@@ -26,3 +26,4 @@ path = 'echo "$PATH" | tr ":" "\n"'
 [tasks."check:sh"]
 description = "Smoke check: the deployed profile has valid syntax"
 run = 'sh -n "$HOME/.profile"'
+run_windows = []
