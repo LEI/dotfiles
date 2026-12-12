@@ -1,0 +1,9 @@
+# Code analysis tools, opt-in: their config stays in each project
+[tools]
+"aqua:boyter/scc" = "latest"
+"pypi:lizard" = "latest"
+uv = "latest"
+
+[tasks."check:code"]
+description = "Smoke check: lizard and scc are installed"
+run = "lizard --version && scc --version"

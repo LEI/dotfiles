@@ -158,7 +158,7 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - `python`: python (with `pynvim` as postinstall) and uv, CLIs are `pypi:` entries in the module of their purpose.
 - Each `pypi:` module also declares `uv = "latest"`, which the pypi backend installs with, so it works without `python`; keep the same version as `python`, since the last loaded entry wins.
 - `pipx:` is the older name of the `pypi:` backend.
-- `lizard`: one `pypi:` tool.
+- `code`: opt-in code analysis with `lizard` (`pypi:`) and `scc` (the `aqua:` backend, not in the mise registry), their config stays in each project, checked by `check:code`.
 - `postgres`: `pg_activity` with the `psycopg` extra.
 - `notebook`: terminal notebooks with `euporie` and `ipykernel` in its environment, so a local Python kernel works, checked by `check:notebook`.
 - Never added: `mermaid-cli`, which needs a npm trust policy exclusion and pulls a full Chromium.
