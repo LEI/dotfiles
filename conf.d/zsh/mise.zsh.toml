@@ -1,0 +1,9 @@
+[bootstrap.packages]
+zsh = "latest"
+
+[dotfiles]
+"~/.zshrc" = {}
+
+[tasks."check:zsh"]
+description = "Smoke check: the deployed zshrc has valid syntax"
+run = 'zsh -n "$HOME/.zshrc"'
