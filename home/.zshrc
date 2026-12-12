@@ -93,6 +93,9 @@ if [ -n "$fnox_timeout" ] && command -v fnox >/dev/null 2>&1 &&
 fi
 unset fnox_timeout
 
+# Opt-in sheldon module: autosuggestions and syntax highlighting, after the other hooks
+command -v sheldon >/dev/null 2>&1 && eval "$(sheldon source)"
+
 # Untracked per-host overrides
 if [ -f "$HOME/.zshrc.local" ]; then
   # shellcheck source=/dev/null

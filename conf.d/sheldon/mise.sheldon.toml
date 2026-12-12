@@ -1,0 +1,10 @@
+[tools]
+"aqua:rossmacarthur/sheldon" = "latest"
+
+[dotfiles]
+"~/.config/sheldon/plugins.toml" = {}
+
+[tasks."check:sheldon"]
+description = "Smoke check: sheldon is installed, the linked config parses and the plugins are locked"
+# lock clones the plugins on the first run, so the shell start only sources them
+run = 'sheldon --version && sheldon --non-interactive lock'
