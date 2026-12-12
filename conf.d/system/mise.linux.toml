@@ -7,5 +7,17 @@
 uv = "latest"
 
 [tasks."check:system"]
-description = "Smoke check: the host-level tools are installed"
-run = "systemctl-tui --version && command -v recoverpy"
+description = "Smoke check: the host-level tools are installed and no user unit failed"
+# Skip the unit check without systemctl or a user manager, as in containers
+run = '''
+systemctl-tui --version
+command -v recoverpy
+command -v systemctl >/dev/null || exit 0
+systemctl --user show-environment >/dev/null 2>&1 || exit 0
+failed="$(systemctl --user --failed --no-legend)"
+[ -z "$failed" ] || {
+	echo "failed user units:" >&2
+	echo "$failed" >&2
+	exit 1
+}
+'''

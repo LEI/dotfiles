@@ -166,7 +166,7 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - Never added: `mermaid-cli`, which needs a npm trust policy exclusion and pulls a full Chromium.
 - `secrets`: `bitwarden-secrets-manager`.
 - `iterm2`: `it2` on macOS.
-- `system`: host-level tools, loaded automatically on Linux through `mise.linux.toml`: `systemctl-tui` and `recoverpy` (Linux only per its README, it reads raw block devices and needs sudo), checked by `check:system`, plus `mise.ostree.toml` for the `ostree` trait.
+- `system`: host-level tools, loaded automatically on Linux through `mise.linux.toml`: `systemctl-tui` and `recoverpy` (Linux only per its README, it reads raw block devices and needs sudo), checked by `check:system`, which also fails when `systemctl --user --failed --no-legend` lists a unit and skips that part without `systemctl` or a user manager (containers), plus `mise.ostree.toml` for the `ostree` trait.
 - `vetu`: Linux only.
 - `macos`: user defaults declared in `[bootstrap.settings.macos]`, loaded automatically on macOS through `mise.macos.toml`, with a first batch of Dock, Finder, keyboard and typing settings.
   mise applies them natively with `mise bootstrap macos defaults apply` and writes only what differs, but records no prior value, and `unapply` and removing a declaration leave the preference as is.
