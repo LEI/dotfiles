@@ -19,6 +19,9 @@ for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbre
 done
 unset brew
 
+# Keep secrets in memory out of core dumps
+ulimit -c 0
+
 # File type colors for completions, fd, tree, etc, g prefix is GNU coreutils on macOS
 if command -v dircolors >/dev/null 2>&1; then
   eval "$(dircolors -b)"
