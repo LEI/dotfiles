@@ -1,6 +1,8 @@
 # ~/.bashrc
 
-[ -f ~/.profile ] && . ~/.profile
+if [ -f ~/.profile ]; then
+  . ~/.profile
+fi
 
 case $- in
 *i*) ;;
