@@ -1,0 +1,54 @@
+" Minimal, plugin-free vimrc for vim 8.2 and later
+" Loaded from ~/.config/vim/vimrc through a line in ~/.vimrc
+
+" A user vimrc disables the implicit defaults.vim
+unlet! skip_defaults_vim
+source $VIMRUNTIME/defaults.vim
+
+let mapleader = ' '
+
+set ignorecase smartcase gdefault
+set expandtab shiftwidth=2 softtabstop=2 smarttab
+set formatoptions+=j
+set splitbelow splitright hidden autoread
+set number cursorline
+set list listchars=tab:>-,trail:-,nbsp:+,extends:>,precedes:<
+set laststatus=2 history=1000 nomodeline
+set wildmode=longest:full,full
+set path+=**
+
+" Netrw as a tree sidebar
+let g:netrw_liststyle = 3
+let g:netrw_banner = 0
+nnoremap <leader>e :Lexplore<CR>
+
+" Undo, swap, backup and viminfo live under the XDG state dir, never in the cwd
+let s:state = (empty($XDG_STATE_HOME) ? expand('~/.local/state') : $XDG_STATE_HOME) . '/vim'
+for s:dir in ['backup', 'swap', 'undo']
+  call mkdir(s:state . '/' . s:dir, 'p', 0700)
+endfor
+let &backupdir = s:state . '/backup//'
+let &directory = s:state . '/swap//'
+let &undodir = s:state . '/undo//'
+let &viminfofile = s:state . '/viminfo'
+set undofile
+
+" Unnamedplus only exists in builds with the X11 or Wayland clipboard
+if has('clipboard')
+  set clipboard^=unnamed
+  if has('unnamedplus')
+    set clipboard^=unnamedplus
+  endif
+endif
+
+" Bundled optional packages, absent from older vims
+for s:pack in ['comment', 'editorconfig', 'hlyank', 'matchit', 'nohlsearch']
+  silent! execute 'packadd' s:pack
+endfor
+
+silent! colorscheme habamax
+
+" Per-host overrides
+if filereadable(expand('~/.vimrc.local'))
+  source ~/.vimrc.local
+endif

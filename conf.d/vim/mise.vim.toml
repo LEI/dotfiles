@@ -1,0 +1,11 @@
+[bootstrap.packages]
+vim = "latest"
+
+[dotfiles]
+"~/.config/vim/vimrc" = {}
+# Prepended, so an existing ~/.vimrc runs after it and wins
+"~/.vimrc/load-dotfiles-vimrc" = { line = "if filereadable(expand('~/.config/vim/vimrc')) | source ~/.config/vim/vimrc | endif", position = "prepend" }
+
+[tasks."check:vim"]
+description = "Smoke check: vim starts with the deployed vimrc without errors"
+run = 'vim -es -u "$HOME/.vimrc" +"qa!" </dev/null'
