@@ -24,7 +24,8 @@ It clones the repo into `~/.config/mise`, installs the tools, applies the dotfil
 Run `mise bootstrap` again after pulling changes.
 
 The sets `workstation` and `server` are in `miserc.toml`, which selects `workstation` by default.
-For another set, such as `server`, or a list of modules such as `ostree`, add `-E <envs> --save-env`: it writes the choice to the untracked `~/.config/mise/miserc.local.toml`.
+For another set, such as `server`, or a list of modules, add `-E <envs> --save-env`: it writes the choice to the untracked `~/.config/mise/miserc.local.toml`.
+Host traits such as `ostree` are detected on each run and added to every set, see [docs/modules.md](docs/modules.md#modules).
 
 It stops when `~/.config/mise` already exists and is not a checkout of the repo, or when a target such as `~/.bashrc` is a real file.
 To migrate a home that is already managed, or to start without GitHub access, see [docs/modules.md](docs/modules.md#procedures).

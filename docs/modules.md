@@ -17,8 +17,8 @@
 - Each module carries a one-line `[tasks."check:<module>"]` smoke check in its own config file that reads the deployed config and fails on a bad one, so `mise run check` (the base config task that depends on `check:*`) runs the checks of the enabled modules only, and plain `mise bootstrap` ends with it through the `bootstrap` task.
 - A package that needs no config is an inline module: one `[bootstrap.packages]` line in `config.toml` tagged `env = "<name>"`, enabled by listing `<name>` in `env` or in a set.
 - An untagged entry there, such as `jq`, installs on every profile.
-- `check:env` (`scripts/check-env.sh`) fails the bootstrap when an `env` name is none of: a `conf.d/<name>` or `conf.d/<name>.local` folder, a set key, a platform name or a tag in `[bootstrap.packages]`, since mise ignores unknown env names silently.
-- It also checks the members of every set in `miserc.toml` and `miserc.local.toml`: each must be a module, as sets do not nest.
+- `check:env` (`scripts/check-env.sh`) fails the bootstrap when a name of the resolved `env` list is none of: a `conf.d/<name>` or `conf.d/<name>.local` folder, a `conf.d/*/mise.<name>.toml` file, a platform name, a host trait or a tag in `[bootstrap.packages]`, since mise ignores unknown env names silently.
+- The task passes the list with sets already expanded, so the script never parses `miserc.toml`.
 - The check of a single-OS module (`iterm2`, `vetu`) passes without probing on the other OS, as its tool is limited by `os`.
 - A host profile is only the `env` list of modules (mise exposes it as `MISE_ENV`), set in the untracked `miserc.local.toml` (see the `.example`).
 - A module is a folder: `conf.d/<module>/mise.<module>.toml` is opt-in, it loads only when `<module>` is in `env`.
@@ -28,19 +28,23 @@
 - `mise.dev.lock` locks the repo's own dev tooling (`MISE_ENV=dev`) and is committed.
 - The global lock is per machine: `lockfile = true` in the base config writes `mise.lock` into the checkout, and it is gitignored.
 - Sets: the module lists of `workstation` (the default) and `server` are in `miserc.toml`, and mise 2026.11.1 or later expands a set one level, so the local `env` replaces any shared one.
-- Change the profile with `env = [...]` in `miserc.local.toml` or `-E <envs> --save-env` at bootstrap, for example `-E server` or `-E ostree`.
+- Change the profile with `env = [...]` in `miserc.local.toml` or `-E <envs> --save-env` at bootstrap, for example `-E server`.
+- Host traits: `miserc.toml` is a whole-file Tera template that appends `ostree` (`/run/ostree-booted`), `wsl`, `container` and `ci` to every set when the host has them, with no stored state.
+- A trait is an env name: `conf.d/system/mise.<trait>.toml` loads on hosts that have it, and only `ostree` has a file so far, the others are harmless names that `check:env` accepts.
+- A trait applies through a set, an explicit `-E` or local `env` list must name it.
+- A Tera error in `miserc.toml` fails mise with an `Invalid TOML` error, since mise then reads the raw template text as TOML.
 
 ## Packages per system
 
 Each module picks the installer per system with native mise keys, never a template.
 - The system package manager installs system-level tools (shell, curl, git, vim), mise tools install user-space CLIs on Linux, such as `bat` (`brew:` on macOS, a mise tool with `os = ["linux"]`), while `ripgrep` is an unprefixed package like the others.
-- Re-evaluate the installer for each new tool: layering on an ostree host, or another manager, when it is clearly preferred.
+- Re-evaluate the installer for each new tool: brew on an ostree host, or another manager, when it is clearly preferred.
 - An unprefixed `[bootstrap.packages]` key uses the system manager: brew on macOS, apt on Debian, Ubuntu and WSL2, dnf on Fedora Workstation.
 - A key with a manager prefix and `os`, such as `"brew:topgrade" = { os = "macos" }`, pins one system, and `names = { apt = "...", dnf = "..." }` maps a package whose name differs.
 - A tool that no system packages goes in `[tools]`, with `os = [...]` when one system gets it another way.
-- An ostree host (Fedora Atomic) lists `ostree` in `env`: mise refuses dnf there unless `system_packages.ostree = "layer"`, so `conf.d/ostree/mise.ostree.toml` sets `system_packages.prefer = []`, which skips every unprefixed package with a warning, and the user-space CLIs come from their own modules as mise tools instead of layering them.
-- No tool may live in `conf.d/ostree/mise.ostree.toml`: mise cannot scope a tool to two envs at once (verified 2026-12-11 by experiment with mise 2026.12.2), so each module scopes its tool by `os`.
-- mise has no distro or ostree filter on a package or a tool, so the host kind is selected the one way a host picks anything, by its `env` list.
+- An ostree host (Fedora Atomic) gets the `ostree` trait: mise detects ostree only inside its dnf backend, which refuses there unless `system_packages.ostree = "layer"`, so `conf.d/system/mise.ostree.toml` sets `system_packages.prefer = ["brew"]` and unprefixed packages go through brew (verified in a Fedora container, dnf on a plain host and brew once `/run/ostree-booted` exists).
+- No tool may live in `conf.d/system/mise.ostree.toml`: mise cannot scope a tool to two envs at once (verified 2026-12-11 by experiment with mise 2026.12.2), so each module scopes its tool by `os`.
+- mise has no distro or ostree filter on a package or a tool, so the host kind is selected through the env list, by a trait for what the host reports.
 - Layer only what the base image cannot replace, such as zsh as a login shell: `MISE_SYSTEM_PACKAGES_OSTREE=layer mise bootstrap packages apply dnf:zsh`, then reboot.
 - Sources, verified 2026-12-11: mise `docs/bootstrap/packages/index.md` (unprefixed keys, `os`, `names`, `prefer`), `docs/bootstrap/packages/dnf.md` (ostree) and `docs/dev-tools/index.md` (tool `os`) in https://github.com/jdx/mise, and an empty `prefer` skipping unprefixed keys checked with `mise bootstrap packages status` on mise 2026.12.2.
 
@@ -121,10 +125,10 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 
 ### Ostree host
 
-- List `ostree` in `env` and the modules by name rather than a set, such as `env = ["ostree", "bash", "bat", "curl", "git", "readline", "ripgrep", "sh"]`, adding `zsh` once it is layered.
-- `ostree` skips every system package, so `mise bootstrap` runs through instead of stopping on dnf, and the `bat` module installs its tool with mise as on every Linux, while `ripgrep` is skipped there.
+- The `ostree` trait is automatic through a set such as `server`, and an explicit module list names it too, such as `env = ["ostree", "bash", "bat", "curl", "git", "readline", "ripgrep", "sh"]`, adding `zsh` once it is layered.
+- With `ostree`, system packages go through brew, and the `bat` module installs its tool with mise as on every Linux.
 - Check `command -v git curl zsh vim` first: git and curl come with the image, zsh does not, so `check:zsh` fails until it is layered (see Packages per system), and vim may be only `vim-minimal`.
-- Rehearse with a Fedora container and `touch /run/ostree-booted`, the file mise detects an ostree host by.
+- Rehearse with a Fedora container and `touch /run/ostree-booted`, the file the trait and mise detect an ostree host by.
 
 ## Modules today
 
@@ -162,7 +166,7 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - `usage`, `goss`: one tool each.
 - `secrets`: `bitwarden-secrets-manager`.
 - `iterm2`: `it2` on macOS.
-- `system`: host-level tools, loaded automatically on Linux through `mise.linux.toml`: `systemctl-tui` and `recoverpy` (Linux only per its README, it reads raw block devices and needs sudo), checked by `check:system`.
+- `system`: host-level tools, loaded automatically on Linux through `mise.linux.toml`: `systemctl-tui` and `recoverpy` (Linux only per its README, it reads raw block devices and needs sudo), checked by `check:system`, plus `mise.ostree.toml` for the `ostree` trait.
 - `vetu`: Linux only.
 - `macos`: user defaults declared in `[bootstrap.settings.macos]`, loaded automatically on macOS through `mise.macos.toml`, with a first batch of Dock, Finder, keyboard and typing settings.
   mise applies them natively with `mise bootstrap macos defaults apply` and writes only what differs, but records no prior value, and `unapply` and removing a declaration leave the preference as is.
