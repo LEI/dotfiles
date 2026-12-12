@@ -13,6 +13,28 @@ setopt hist_ignore_dups hist_ignore_space hist_verify share_history
 # Refuse to overwrite files on redirect, use >| to force
 setopt NO_CLOBBER
 
+# Allow # for comments in interactive shells
+setopt INTERACTIVE_COMMENTS
+
+# Case-insensitive globbing
+setopt NO_CASE_GLOB
+
+# Include dotfiles in globbing and completion
+setopt GLOB_DOTS
+
+# Pass unmatched globs as literal strings instead of erroring
+setopt NO_NOMATCH
+
+# Move cursor into the word on completion, not just the end
+setopt COMPLETE_IN_WORD
+
+# Zsh 5.2+ options
+autoload -Uz is-at-least
+if is-at-least 5.2; then
+  # Recursive globbing with ** (e.g. **/*.txt)
+  setopt GLOB_STAR_SHORT
+fi
+
 bindkey -e
 
 # Match the whole buffer prefix, not only the first word
@@ -21,6 +43,14 @@ zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
 bindkey '^[[A' up-line-or-beginning-search
 bindkey '^[[B' down-line-or-beginning-search
+
+# Word navigation: option or ctrl+option + arrow, varies by terminal
+bindkey '^[[1;3D' backward-word
+bindkey '^[[1;3C' forward-word
+bindkey '^[^[[D' backward-word
+bindkey '^[^[[C' forward-word
+bindkey '^[[1;7D' backward-word
+bindkey '^[[1;7C' forward-word
 
 [ -n "$HOMEBREW_PREFIX" ] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
 
@@ -33,6 +63,12 @@ mtime=$(stat -f%m "$zcompdump" 2>/dev/null || stat -c%Y "$zcompdump" 2>/dev/null
 [ "$(($(date +%s) - mtime))" -lt 86400 ] && compinit_flags+=(-C)
 compinit "${compinit_flags[@]}"
 unset compinit_flags mtime zcompdump
+
+# Selection mode on second tab, first tab shows the list
+zstyle ':completion:*' menu select
+
+# Case-insensitive, partial-word, then substring matching
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
 
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 
