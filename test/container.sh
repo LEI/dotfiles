@@ -3,7 +3,7 @@
 #USAGE   choices "docker" "podman"
 #USAGE }
 #USAGE flag "--all-modules" env="ALL_MODULES" help="Enable every opt-in module except ostree and secrets, needs network"
-#USAGE arg "[image]" default="docker.io/library/debian:stable-slim" help="Container image"
+#USAGE arg "[image]" default="docker.io/library/ubuntu:latest" help="Container image, ubuntu, fedora, archlinux or debian"
 # Apply the repo in a throwaway container as a non-root user
 # Usage: test/container.sh [-e|--engine docker|podman] [--all-modules] [image]
 # Env: CONTAINER_ENGINE (default docker), ALL_MODULES (true or 1 enables every opt-in module)
@@ -52,7 +52,7 @@ else
 			;;
 		esac
 	done
-	image="${image:-docker.io/library/debian:stable-slim}"
+	image="${image:-docker.io/library/ubuntu:latest}"
 	case "$engine" in docker | podman) ;; *) usage ;; esac
 	case "$all_modules" in true | 1) all_modules=true ;; *) all_modules=false ;; esac
 fi
@@ -82,12 +82,25 @@ if [ "$mode" = outer ]; then
 fi
 
 if [ "$(id -u)" = 0 ]; then
-	apt-get update --quiet
-	# No bat, jq or ripgrep: bootstrap installs them, bat as a mise tool and the others with apt
+	# Only what the mise installer and bootstrap need before mise runs
+	# Packages the dotfiles declare (vim, zsh, jq) are left to bootstrap, so they are really tested
 	# sudo lets bootstrap install the declared system packages as a regular user does
-	apt-get install --yes --quiet ca-certificates curl git libatomic1 sudo vim wget zsh
-	# Empty skel: test the clean path, distro default dotfiles would block symlinks
-	useradd --create-home --skel /var/empty --shell /bin/sh tester
+	# shellcheck source=/dev/null
+	. /etc/os-release
+	case "$ID" in
+	fedora)
+		dnf install --assumeyes --quiet ca-certificates curl git libatomic sudo util-linux
+		;;
+	arch)
+		pacman --sync --refresh --noconfirm --quiet ca-certificates curl git sudo
+		;;
+	*)
+		apt-get update --quiet
+		apt-get install --yes --quiet ca-certificates curl git libatomic1 sudo
+		;;
+	esac
+	# The distro skel, as a regular new user home
+	useradd --create-home --shell /bin/sh tester
 	echo 'tester ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/tester
 	exec su tester -c "ALL_MODULES=$all_modules sh /repo/test/container.sh --inner"
 fi
@@ -113,7 +126,8 @@ export MISE_YES=1
 
 # Adopt the bundle as a real host adopts the repo: the clone becomes the global
 # config dir, ~/.config/mise, dotfiles only
-mise bootstrap --adopt /bundles/dotfiles.bundle --only dotfiles
+# Debian and Ubuntu skel ship a real ~/.profile, which the symlink would otherwise refuse to replace
+mise bootstrap --adopt /bundles/dotfiles.bundle --only dotfiles --force-dotfiles
 
 # Unprefixed packages come from apt, as on a real Debian host
 mise bootstrap packages apply

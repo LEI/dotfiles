@@ -34,7 +34,9 @@ The layout and the module conventions are in [modules.md](modules.md), setup and
 
 - During development, applies run only in containers, never on the host: `sh test/container.sh` or `mise run test:container` (alias `test:ct`), which is not part of `mise run test`.
 - Task names are `verb:object` (`lint`, `lint:templates`, `test`, `test:bats`, `test:container`, `bench`), and `check:<module>` is reserved for the module smoke checks.
-- Options are `-e|--engine docker|podman` (env `CONTAINER_ENGINE`, default docker), `--all-modules` (env `ALL_MODULES`, true or 1) to enable every opt-in module except `ostree` and `secrets`, which needs network, and an optional image argument.
+- Options are `-e|--engine docker|podman` (env `CONTAINER_ENGINE`, default docker), `--all-modules` (env `ALL_MODULES`, true or 1) to enable every opt-in module except `ostree` and `secrets`, which needs network, and an optional image argument, `docker.io/library/ubuntu:latest` by default (the latest LTS).
+- The image tag picks the distro and version, the preinstall package manager follows its `/etc/os-release` ID (apt-get, dnf or pacman) and installs only what the mise installer and bootstrap need, never the declared packages; the user is created with the distro skel.
+- CI runs a matrix of `ubuntu:latest`, `fedora:latest` and `archlinux:latest` (amd64 only for arch); debian works through the argument but is not a row.
 - The script is env-first and plain sh, mise only adds `--help` and the flags through its `#USAGE` header, which `file =` tasks do read, unlike `#MISE`.
 - Stdout carries only the final `OK`, progress, `FAIL` lines and engine output go to stderr, and the exit code is 0 on success, 1 on a failed test, 2 on a usage error; the engine runs with no tty and no stdin.
 - `mise tasks validate` reports a `file =` task whose path uses `{{mise_config_dir}}` as missing, although it runs (checked on mise 2026.12.2).

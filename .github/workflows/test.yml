@@ -41,6 +41,13 @@ jobs:
         continue-on-error: true
 
   container:
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - docker.io/library/archlinux:latest
+          - docker.io/library/fedora:latest
+          - docker.io/library/ubuntu:latest
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -48,4 +55,6 @@ jobs:
         with:
           persist-credentials: false
       # No mise on this runner, the script is plain sh and reads CONTAINER_ENGINE from the env
-      - run: sh test/container.sh
+      - run: sh test/container.sh "$IMAGE"
+        env:
+          IMAGE: ${{ matrix.image }}
