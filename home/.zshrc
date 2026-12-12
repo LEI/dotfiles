@@ -19,6 +19,18 @@ zle -N down-line-or-beginning-search
 bindkey '^[[A' up-line-or-beginning-search
 bindkey '^[[B' down-line-or-beginning-search
 
+[ -n "$HOMEBREW_PREFIX" ] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+
+autoload -U +X compinit
+zcompdump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+[ -d "${zcompdump%/*}" ] || mkdir -p "${zcompdump%/*}"
+compinit_flags=(-d "$zcompdump")
+mtime=$(stat -f%m "$zcompdump" 2>/dev/null || stat -c%Y "$zcompdump" 2>/dev/null || echo 0)
+# -C skips the security check and reuses the dump when it is under a day old
+[ "$(($(date +%s) - mtime))" -lt 86400 ] && compinit_flags+=(-C)
+compinit "${compinit_flags[@]}"
+unset compinit_flags mtime zcompdump
+
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 
 # Opt-in atuin module, after mise activate so its tool is on PATH
