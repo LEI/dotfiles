@@ -71,7 +71,7 @@ NSAutomaticQuoteSubstitutionEnabled = false
 # Keyboard backlight on, in root's preferences, which native mise never writes
 # Run from tasks only, never from a bootstrap hook, so sudo does not prompt on every bootstrap
 # Writes only when the backlight is muted, a missing key means unmuted
-[tasks."macos-defaults:root"]
+[tasks."macos:root"]
 description = "Turn the keyboard backlight on, with sudo"
 run = '''
 [ "$(uname -s)" = Darwin ] || exit 0
@@ -83,7 +83,7 @@ sudo "$pb" -c "Set $key false" "$plist" && sudo killall cfprefsd corebrightnessd
 '''
 raw = true
 
-[tasks."check:macos-defaults"]
+[tasks."check:macos"]
 description = "Smoke check: every declared macOS default is set on macOS"
 run = '[ "$(uname -s)" != Darwin ] || mise bootstrap macos defaults status --missing'
 

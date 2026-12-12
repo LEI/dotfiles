@@ -164,10 +164,10 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - `iterm2`: `it2` on macOS.
 - `systemctl-tui`: Linux only, loaded automatically on Linux through `mise.linux.toml`.
 - `vetu`: Linux only.
-- `macos-defaults`: user defaults declared in `[bootstrap.settings.macos]`, loaded automatically on macOS through `mise.macos.toml`, with a first batch of Dock, Finder, keyboard and typing settings.
+- `macos`: user defaults declared in `[bootstrap.settings.macos]`, loaded automatically on macOS through `mise.macos.toml`, with a first batch of Dock, Finder, keyboard and typing settings.
   mise applies them natively with `mise bootstrap macos defaults apply` and writes only what differs, but records no prior value, and `unapply` and removing a declaration leave the preference as is.
   Dock, Finder and SystemUIServer need a relaunch, opt in with the commented `post-defaults` hook.
 - `touch-id`: Touch ID for sudo through `/etc/pam.d/sudo_local`, macOS only, loaded automatically through `mise.macos.toml`.
   Applying it replaces an existing `sudo_local`, so back it up first and keep a root shell open until `sudo -k; sudo true` works; deleting the file restores password-only sudo.
-  `mise run macos-defaults:root` turns the keyboard backlight on in root's preferences, which native mise never writes, with a single sudo process, on macOS only, from tasks only so a bootstrap never prompts for sudo, and it is unverified until applied once.
+  `mise run macos:root` turns the keyboard backlight on in root's preferences, which native mise never writes, with a single sudo process, on macOS only, from tasks only so a bootstrap never prompts for sudo, and it is unverified until applied once.
 - Tool modules are in no set, list them in `env` by name.
