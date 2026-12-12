@@ -1,0 +1,7 @@
+[tools]
+"pypi:check-jsonschema" = "latest"
+uv = "latest"
+
+[tasks."check:check-jsonschema"]
+description = "Smoke check: check-jsonschema is installed"
+run = 'check-jsonschema --version'

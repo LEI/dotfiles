@@ -1,0 +1,7 @@
+[tools]
+"pypi:lizard" = "latest"
+uv = "latest"
+
+[tasks."check:lizard"]
+description = "Smoke check: lizard is installed"
+run = 'lizard --version'

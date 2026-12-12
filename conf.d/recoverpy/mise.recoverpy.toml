@@ -1,0 +1,7 @@
+[tools]
+"pypi:recoverpy" = "latest"
+uv = "latest"
+
+[tasks."check:recoverpy"]
+description = "Smoke check: recoverpy is installed"
+run = 'command -v recoverpy'

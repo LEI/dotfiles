@@ -1,0 +1,6 @@
+[tools]
+"aqua:jdx/usage" = "latest"
+
+[tasks."check:usage"]
+description = "Smoke check: usage is installed"
+run = 'usage --version'

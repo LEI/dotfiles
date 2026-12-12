@@ -1,0 +1,7 @@
+[tools]
+"pypi:euporie" = "latest"
+uv = "latest"
+
+[tasks."check:jupyter"]
+description = "Smoke check: euporie is installed"
+run = 'euporie-notebook --version'

@@ -1,0 +1,8 @@
+[tools]
+# Needs the psycopg extra to connect
+"pypi:pg_activity" = { version = "latest", extras = ["psycopg"] }
+uv = "latest"
+
+[tasks."check:postgres"]
+description = "Smoke check: pg_activity is installed"
+run = 'pg_activity --version'

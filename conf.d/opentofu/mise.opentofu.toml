@@ -1,0 +1,7 @@
+[tools]
+"pypi:tofuref" = "latest"
+uv = "latest"
+
+[tasks."check:opentofu"]
+description = "Smoke check: tofuref is installed"
+run = 'command -v tofuref'

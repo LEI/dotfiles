@@ -1,0 +1,6 @@
+[tools]
+"github:goss-org/goss" = "latest"
+
+[tasks."check:goss"]
+description = "Smoke check: goss is installed"
+run = 'goss --version'
