@@ -1,0 +1,32 @@
+# Project config for working on this repo, the global config and its modules
+# live in the repo root, enable this module with MISE_ENV=dev
+
+[tools]
+"aqua:bats-core/bats-core" = "1.14.0"
+gitleaks = "8.30.1"
+hyperfine = "2.0.0"
+prek = "0.5.10"
+zizmor = "1.33.1"
+
+[tasks.test]
+description = "Run all test tasks"
+depends = ["test:bats"]
+
+[tasks."test:bats"]
+description = "Run the bats tests against stubs and a scratch home"
+run = "bats test"
+dir = "{{cwd}}"
+
+[tasks."lint:templates"]
+description = "Render every dotfile template against a scratch home"
+run = '"{{mise_config_dir}}/scripts/lint-templates.sh"'
+
+[tasks.bench]
+description = "Time shell startup and mise activate, --baseline compares with an empty home"
+run = '"{{mise_config_dir}}/scripts/bench.sh"'
+
+[tasks.lint]
+description = "Lint with prek: shell scripts, secrets, templates and mise TOML"
+run = "prek run --all-files"
+# Lints the checkout in cwd
+dir = "{{cwd}}"
