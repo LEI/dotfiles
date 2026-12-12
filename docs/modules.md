@@ -19,7 +19,7 @@
 - An untagged entry there, such as `jq`, installs on every profile.
 - `check:env` (`scripts/check-env.sh`) fails the bootstrap when a name of the resolved `env` list is none of: a `conf.d/<name>` or `conf.d/<name>.local` folder, a `conf.d/*/mise.<name>.toml` file, a platform name, a host trait or a tag in `[bootstrap.packages]`, since mise ignores unknown env names silently.
 - The task passes the list with sets already expanded, so the script never parses `miserc.toml`.
-- The check of a single-OS module (`iterm2`, `vetu`) passes without probing on the other OS, as its tool is limited by `os`.
+- The check of a single-OS module (`iterm2`) passes without probing on the other OS, as its tool is limited by `os`.
 - A host profile is only the `env` list of modules (mise exposes it as `MISE_ENV`), set in the untracked `miserc.local.toml` (see the `.example`).
 - A module is a folder: `conf.d/<module>/mise.<module>.toml` is opt-in, it loads only when `<module>` is in `env`.
 - `conf.d/<module>/mise.macos.toml` and `mise.linux.toml` load on that platform without being listed, as `miserc.toml` sets `auto_env = true` (mise loads them by default from 2027.6.0), and they also survive `-E <envs>`.
@@ -171,7 +171,8 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
   On macOS, `mise.macos.toml` enables Touch ID for sudo through `/etc/pam.d/sudo_local`, checked by `check:system`.
   Applying it replaces an existing `sudo_local`, so back it up first and keep a root shell open until `sudo -k; sudo true` works; deleting the file restores password-only sudo.
   `mise run system:backlight` turns the keyboard backlight on in root's preferences, which native mise never writes, with a single sudo process, from tasks only so a bootstrap never prompts for sudo, and it is unverified until applied once.
-- `vetu`: Linux only.
+- `vm`: virtual machines, `aqua:openai/tart` on macOS and `github:openai/vetu` on Linux, which needs `/dev/kvm` and ships Linux amd64 and arm64 releases only; in the `workstation` set, not `server`.
+  `lima` is the cross-platform alternative, left commented in the module to avoid overlap.
 - `macos`: user defaults declared in `[bootstrap.settings.macos]`, loaded automatically on macOS through `mise.macos.toml`, with a first batch of Dock, Finder, keyboard and typing settings.
   mise applies them natively with `mise bootstrap macos defaults apply` and writes only what differs, but records no prior value, and `unapply` and removing a declaration leave the preference as is.
   Dock, Finder and SystemUIServer need a relaunch, opt in with the commented `post-defaults` hook.

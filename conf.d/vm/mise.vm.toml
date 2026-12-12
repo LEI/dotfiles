@@ -1,0 +1,16 @@
+# Virtual machines, workstation only: tart on macOS, vetu on Linux
+[tools]
+"aqua:openai/tart" = { version = "latest", os = ["macos"] }
+# vetu needs /dev/kvm, its releases are Linux amd64 and arm64 only
+"github:openai/vetu" = { version = "latest", os = ["linux"] }
+# Cross-platform alternative, left off to avoid overlapping with tart and vetu
+# "aqua:lima-vm/lima" = "latest"
+
+[tasks."check:vm"]
+description = "Smoke check: tart is installed on macOS, vetu on Linux"
+run = '''
+case "$(uname -s)" in
+Darwin) tart --version ;;
+Linux) vetu --version ;;
+esac
+'''
