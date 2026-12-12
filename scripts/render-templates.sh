@@ -12,7 +12,7 @@ usage() {
 }
 
 home=""
-action=diff
+action="diff"
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 	--home)
