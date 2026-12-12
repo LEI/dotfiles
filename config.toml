@@ -23,8 +23,8 @@ command_line_tools = true
 jq = {}
 
 [tasks."check:env"]
-description = "Smoke check: every enabled env name matches a module, set or platform"
-run = '"{{mise_config_dir}}/scripts/check-env.sh" "{{mise_config_dir}}"'
+description = "Smoke check: every enabled env name matches a module, config or platform"
+run = '"{{mise_config_dir}}/scripts/check-env.sh" "{{mise_config_dir}}" {{ mise_env | join(sep=" ") }}'
 
 [tasks.check]
 description = "Run the smoke checks of the enabled modules"

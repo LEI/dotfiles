@@ -1,0 +1,7 @@
+# Fedora Atomic and other ostree hosts (Silverblue, Kinoite, Bazzite, bootc images)
+# Loaded by the ostree trait of miserc.toml, detected from /run/ostree-booted
+# mise detects ostree only inside its dnf backend, which refuses there by default,
+# so on an ostree host the unprefixed system packages go through brew instead
+# No tool lives here: mise cannot scope a tool to two envs at once
+[settings.system_packages]
+prefer = ["brew"]

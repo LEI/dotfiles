@@ -39,7 +39,8 @@ setup() {
 	done
 }
 
-# Opt-in modules use mise.<module>.toml, platform files mise.macos.toml or mise.linux.toml
+# Opt-in modules use mise.<module>.toml, platform files mise.macos.toml or mise.linux.toml,
+# and the system module holds the files of the host traits
 @test "every module fragment is named after its module or a platform" {
 	for file in "$root"/conf.d/*/mise.*.toml; do
 		dir="$(basename "$(dirname "$file")")"
@@ -47,6 +48,7 @@ setup() {
 		name="${name%.toml}"
 		case "$dir" in *.local) continue ;; esac
 		case "$name" in "$dir" | "$dir".local | macos | linux) continue ;; esac
+		[ "$dir:$name" != system:ostree ] || continue
 		echo "unexpected fragment name: $file" >&2
 		return 1
 	done
@@ -65,4 +67,27 @@ setup() {
 	MISE_ENV=ripgrep run mise dot apply
 	[ "$status" -eq 0 ]
 	compgen -G "$BATS_TEST_TMPDIR/state/mise/dotfiles/targets/*" >/dev/null
+}
+
+# The host traits of miserc.toml are detected through Tera on every run
+@test "miserc traits expand into the resolved env list" {
+	run env -u MISE_ENV -u CI mise run --dry-run check:env
+	[ "$status" -eq 0 ]
+	run grep --extended-regexp --quiet ' ci($|[^[:alnum:]_-])' <<<"$output"
+	[ "$status" -ne 0 ]
+	run env -u MISE_ENV CI=true mise run --dry-run check:env
+	[ "$status" -eq 0 ]
+	grep --extended-regexp --quiet ' ci($|[^[:alnum:]_-])' <<<"$output"
+}
+
+# A Tera error makes mise read the raw text as TOML: loud for a template tag in a value,
+# silent only when the failing expression sits in a comment
+@test "a broken miserc template fails loudly" {
+	scratch="$BATS_TEST_TMPDIR/broken"
+	mkdir -p "$scratch"
+	: >"$scratch/config.toml"
+	printf 'env = ["x"{{ undefined_name }}]\n' >"$scratch/miserc.toml"
+	MISE_CONFIG_DIR="$scratch" run mise env
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"Invalid TOML"* ]]
 }

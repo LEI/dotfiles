@@ -1,3 +1,19 @@
+{#- Host traits are detected on every run, nothing is stored or edited per host.
+    Each trait is an env name: a conf.d/system/mise.<trait>.toml file loads on hosts
+    that have it, a trait without a file is a harmless name that check:env accepts #}
+{%- set traits = "" %}
+{%- if "/run/ostree-booted" is exists %}
+{%- set traits = traits ~ ', "ostree"' %}
+{%- endif %}
+{%- if env.WSL_DISTRO_NAME is defined or env.WSL_INTEROP is defined %}
+{%- set traits = traits ~ ', "wsl"' %}
+{%- endif %}
+{%- if "/run/.containerenv" is exists or "/.dockerenv" is exists %}
+{%- set traits = traits ~ ', "container"' %}
+{%- endif %}
+{%- if env.CI is defined and env.CI == "true" %}
+{%- set traits = traits ~ ', "ci"' %}
+{%- endif -%}
 # Default profile, override it in the untracked miserc.local.toml or with -E
 env = ["workstation"]
 
@@ -7,7 +23,7 @@ auto_env = true
 # Named sets of modules, select one in the untracked miserc.local.toml
 # env_sets needs mise 2026.11.1 or later, a set expands one level only
 [env_sets]
-server = ["bash", "bat", "curl", "git", "readline", "ripgrep", "sh", "vim", "wget"]
+server = ["bash", "bat", "curl", "git", "readline", "ripgrep", "sh", "vim", "wget"{{ traits }}]
 workstation = [
   "bash",
   "bat",
@@ -19,5 +35,5 @@ workstation = [
   "starship",
   "vim",
   "wget",
-  "zsh",
+  "zsh"{{ traits }},
 ]
