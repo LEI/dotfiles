@@ -1,5 +1,6 @@
+# Fedora has no package named vim, only vim-enhanced provides it
 [bootstrap.packages]
-vim = "latest"
+vim = { names = { dnf = "vim-enhanced" } }
 
 [dotfiles]
 "~/.config/vim/vimrc" = "vimrc"
