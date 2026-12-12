@@ -1,0 +1,44 @@
+# [pre_commands]
+# Pre-commands = "set -x; mise dot status && mise dot diff"
+
+[commands]
+# Dotfiles = "set -x; mise dot apply --dry-run"
+# Makefiles = """
+# find ~/.config -mindepth 2 -maxdepth 2 -type f -name Makefile \\
+#   -exec sh -c 'dir="$(dirname {})"; set -x; cd "$dir" && make' \;
+# """
+
+# [post_commands]
+# Post-commands = "set -x; mise dot status"
+
+[git]
+# https://github.com/topgrade-rs/topgrade/blob/v16.0.4/src/steps/git.rs#L36
+pull_predefined = false
+repos = [
+  # "~/.local/share/*/",
+  "~/code/*/",
+  "~/projects/*/",
+  "~/src/*/*/*/",
+]
+
+[misc]
+disable = [
+  "containers",
+  # "git_repos",
+  # "node",
+  {%- if os() == "android" %}
+  "pip3",
+  {%- endif %}
+  # "pnpm", # Requires npx pnpm install --global pnpm@latest
+  "ruby_gems", # Requires sudo
+  "self_update", # Whether to self update
+  "skills", # npx skills prompts
+  # "vagrant",
+  {%- if os() == "linux" %}
+  "waydroid",
+  {%- endif %}
+]
+# Do not ask to retry failed steps (default: true)
+ask_retry = false
+# When to send a notification at the end of a run
+notify_end = "never"
