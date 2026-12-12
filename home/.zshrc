@@ -41,3 +41,9 @@ command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
 
 # Opt-in direnv module, for repos that ship an .envrc
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
+
+# Untracked per-host overrides
+if [ -f "$HOME/.zshrc.local" ]; then
+  # shellcheck source=/dev/null
+  . "$HOME/.zshrc.local"
+fi

@@ -9,6 +9,7 @@
 - The module file is `mise.<module>.toml`, never `mise.toml`: mise loads `conf.d/<module>/mise.<module>.toml` only under that env name, while a `mise.toml` loads on every host and defeats the opt-in, a bats test guards it.
 - Private tools, such as a repo cloned over ssh, never go in a tracked file: put them in an untracked `mise.<module>.local.toml` in the module folder, which mise loads for the same env name and lets override it, on the machines with access only.
 - `*.local.toml` is gitignored.
+- `~/.zshrc.local` and `~/.bashrc.local` are untracked per-host rc files, sourced at the end of `.zshrc` and `.bashrc` when present.
 - An external module repo, one kept outside the dotfiles, is cloned and linked from an untracked `conf.d/<name>/mise.<name>.local.toml`: a `[bootstrap.repos]` entry such as `"~/src/<name>" = { url = "<git url>" }` clones it, and a `[dotfiles]` entry such as `"~/.config/mise/conf.d/<name>" = { source = "~/src/<name>/module" }` links its module folder (a directory symlink) as a conf.d fragment.
 - The fragment's env files then load per `MISE_ENV`, so the module is enabled by listing `<name>` in the `env` list like any other.
 - The link lands inside the checkout, so name it `<name>.local`: gitignore covers `/conf.d/*.local` and `/conf.d/dotfiles-tracking.toml`, the rest of `conf.d/` is tracked.

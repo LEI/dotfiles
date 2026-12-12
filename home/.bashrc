@@ -21,3 +21,9 @@ command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 
 # Opt-in direnv module, for repos that ship an .envrc
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook bash)"
+
+# Untracked per-host overrides
+if [ -f "$HOME/.bashrc.local" ]; then
+  # shellcheck source=/dev/null
+  . "$HOME/.bashrc.local"
+fi
