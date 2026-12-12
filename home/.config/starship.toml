@@ -1,0 +1,24 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# Blank line between shell prompts
+add_newline = true
+
+[character]
+error_symbol = "[x](bold red)"
+success_symbol = "[>](bold green)"
+vimcmd_symbol = "[<](bold green)"
+
+[gcloud]
+disabled = true
+
+[git_branch]
+format = "on [$branch(:$remote_branch)]($style) "
+
+[custom.shpool]
+command = 'echo "$SHPOOL_SESSION_NAME"'
+description = "Current shpool session"
+when = 'test -n "$SHPOOL_SESSION_NAME"'
+symbol = "shpool"
+style = "dimmed white"
+format = "[$symbol({$output} )]($style)"
+os = "linux"

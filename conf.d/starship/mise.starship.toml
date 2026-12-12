@@ -1,0 +1,15 @@
+# Homebrew on macOS, the mise tool on every Linux, the same starship everywhere
+[bootstrap.packages]
+"brew:starship" = { os = "macos" }
+
+[tools]
+# The github backend, the aqua one segfaults on arm
+"github:starship/starship" = { version = "latest", os = ["linux"] }
+
+[dotfiles]
+"~/.config/starship.toml" = {}
+
+[tasks."check:starship"]
+description = "Smoke check: starship is installed and parses the linked config"
+# starship exits 0 on a bad config and reports it on stderr, so any stderr output fails the check
+run = 'starship --version >/dev/null && test -z "$(STARSHIP_CONFIG=~/.config/starship.toml starship print-config 2>&1 >/dev/null)"'
