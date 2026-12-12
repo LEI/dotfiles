@@ -158,12 +158,10 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - `python`: python (with `pynvim` as postinstall) and uv, CLIs are `pypi:` entries in the module of their purpose.
 - Each `pypi:` module also declares `uv = "latest"`, which the pypi backend installs with, so it works without `python`; keep the same version as `python`, since the last loaded entry wins.
 - `pipx:` is the older name of the `pypi:` backend.
-- `check-jsonschema`, `lizard`: one `pypi:` tool each.
+- `lizard`: one `pypi:` tool.
 - `postgres`: `pg_activity` with the `psycopg` extra.
-- `opentofu`: `tofuref`.
 - `jupyter`: `euporie`.
 - Never added: `mermaid-cli`, which needs a npm trust policy exclusion and pulls a full Chromium.
-- `usage`, `goss`: one tool each.
 - `secrets`: `bitwarden-secrets-manager`.
 - `iterm2`: `it2` on macOS.
 - `system`: host-level tools, loaded automatically on Linux through `mise.linux.toml`: `systemctl-tui` and `recoverpy` (Linux only per its README, it reads raw block devices and needs sudo), checked by `check:system`, plus `mise.ostree.toml` for the `ostree` trait.
