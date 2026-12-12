@@ -67,6 +67,8 @@ if [ "$mode" = outer ]; then
 	echo "bundling HEAD" >&2
 	git -C "$repo" bundle create "$bundles/dotfiles.bundle" HEAD ${branch:+"$branch"} >&2 ||
 		fail "git bundle"
+	# mktemp makes the dir private to the host user, the container user has another uid on Linux engines
+	chmod a+rX "$bundles"
 	echo "running $image with $engine" >&2
 	# Only the container is removed, images and volumes are never touched
 	# No tty and no stdin, the engine output goes to stderr
