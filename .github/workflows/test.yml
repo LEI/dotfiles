@@ -24,6 +24,8 @@ jobs:
     env:
       # The repo root is the global mise config dir
       MISE_CONFIG_DIR: ${{ github.workspace }}
+      # Dev tooling only, platform modules load in the container job and their tools are not in the dev lock
+      MISE_AUTO_ENV: "false"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -53,6 +55,8 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          # test/container.sh bundles the history, a shallow clone gives an incomplete bundle
+          fetch-depth: 0
           persist-credentials: false
       # No mise on this runner, the script is plain sh and reads CONTAINER_ENGINE from the env
       - run: sh test/container.sh "$IMAGE"
