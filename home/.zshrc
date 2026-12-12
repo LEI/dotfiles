@@ -81,6 +81,15 @@ command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
 # Opt-in direnv module, for repos that ship an .envrc
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 
+# Opt-in fnox module: low-value secrets from the untracked per-host file
+# A time limit keeps a locked keychain from blocking the shell start, gtimeout is GNU timeout on macOS
+fnox_timeout="$(command -v timeout || command -v gtimeout)"
+if [ -n "$fnox_timeout" ] && command -v fnox >/dev/null 2>&1 &&
+  [ -f ~/.config/fnox/secrets.toml ]; then
+  eval "$("$fnox_timeout" 3 fnox --no-color --non-interactive --config ~/.config/fnox/secrets.toml export --format shell </dev/null)"
+fi
+unset fnox_timeout
+
 # Untracked per-host overrides
 if [ -f "$HOME/.zshrc.local" ]; then
   # shellcheck source=/dev/null
