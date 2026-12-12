@@ -14,6 +14,9 @@ HISTCONTROL=ignorespace:ignoredups:erasedups
 HISTSIZE=-1
 shopt -s histappend
 
+# Refuse to overwrite files on redirect, use >| to force
+set -o noclobber
+
 command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 
 # Opt-in direnv module, for repos that ship an .envrc

@@ -10,6 +10,9 @@ HISTSIZE=1000000
 SAVEHIST=1000000
 setopt hist_ignore_dups hist_ignore_space hist_verify share_history
 
+# Refuse to overwrite files on redirect, use >| to force
+setopt NO_CLOBBER
+
 bindkey -e
 
 # Match the whole buffer prefix, not only the first word
