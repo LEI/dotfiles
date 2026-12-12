@@ -3,7 +3,8 @@
 # Dedupe PATH entries on assignment
 typeset -U path PATH
 
-[ -f ~/.profile ] && emulate sh -c '. ~/.profile'
+# Not ~/.profile, for symmetry with bashrc where the distro one would recurse
+[ -f ~/.config/sh/profile ] && emulate sh -c '. ~/.config/sh/profile'
 
 HISTFILE=~/.zsh_history
 HISTSIZE=1000000

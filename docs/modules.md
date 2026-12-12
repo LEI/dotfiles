@@ -10,7 +10,7 @@
 - The module file is `mise.<module>.toml`, never `mise.toml`: mise loads `conf.d/<module>/mise.<module>.toml` only under that env name, while a `mise.toml` loads on every host and defeats the opt-in, a bats test guards it.
 - Private tools, such as a repo cloned over ssh, never go in a tracked file: put them in an untracked `mise.<module>.local.toml` in the module folder, which mise loads for the same env name and lets override it, on the machines with access only.
 - `*.local.toml` is gitignored.
-- `bash` and `zsh` link their rc to `~/.config/bash/bashrc` and `~/.config/zsh/zshrc`, and append one guarded loader line to the real `~/.bashrc` and `~/.zshrc` (a `line` edit, appended so our settings override the distro defaults and later installer appends still win).
+- `sh`, `bash` and `zsh` link their file to `~/.config/sh/profile`, `~/.config/bash/bashrc` and `~/.config/zsh/zshrc`, and append one guarded loader line to the real `~/.profile`, `~/.bashrc` and `~/.zshrc` (a `line` edit, appended so our settings override the distro defaults and later installer appends still win).
 - The real host rc file is the per-host overlay: there is no `.local` rc, and mise never links over it.
 - An external module repo, one kept outside the dotfiles, is cloned and linked from an untracked `conf.d/<name>/mise.<name>.local.toml`: a `[bootstrap.repos]` entry such as `"~/src/<name>" = { url = "<git url>" }` clones it, and a `[dotfiles]` entry such as `"~/.config/mise/conf.d/<name>.local" = { source = "~/src/<name>/module" }` links its module folder (a directory symlink) as a conf.d fragment.
 - The fragment's env files then load per `MISE_ENV`, so the module is enabled by listing `<name>` in the `env` list like any other.
@@ -102,8 +102,8 @@ Verified in containers on 2026-12-11 with mise 2026.12.6.
 - Run `mise dot untrack` once the new files are kept.
 - Without tracking, template entries overwrite an unrecorded file silently and symlink entries refuse.
 - `track` writes `conf.d/dotfiles-tracking.toml` into the repo, it is gitignored.
-- A distro default `~/.bashrc` or `~/.zshrc` is not such a file: the loader line is appended to it in place, so it needs no tracking and no `--force`.
-- A `~/.bashrc` or `~/.zshrc` that is a symlink into the repo (from an earlier bootstrap) is refused by the line edit: remove the link first, with `mise dot unapply ~/.bashrc ~/.zshrc` before pulling the change (deleting an entry leaves its link in place), or `trash` the links, then apply, which creates the file from the line.
+- A distro default `~/.profile`, `~/.bashrc` or `~/.zshrc` is not such a file: the loader line is appended to it in place, so it needs no tracking and no `--force`.
+- A `~/.profile`, `~/.bashrc` or `~/.zshrc` that is a symlink into the repo (from an earlier bootstrap) is refused by the line edit: remove the link first, with `mise dot unapply ~/.profile ~/.bashrc ~/.zshrc` before pulling the change (deleting an entry leaves its link in place), or `trash` the links, then apply, which creates the file from the line.
 
 ### Migrate an existing machine
 
@@ -116,7 +116,7 @@ For a host whose home is already managed, by hand or by another dotfiles tool.
 - Emails are never global (`useConfigOnly` makes git refuse to commit without one): write them by hand in the untracked per-directory files `~/.config/git/identity.github` and `~/.config/git/identity.work`, such as `[user]` with `email = you@example.com`, plus any signing setup.
 - Apply overwrites a hand-edited `identity.local`, keep manual identity in those per-directory files.
 - Start with the modules that only create files (`bat`, `curl`, `readline`, `ripgrep`, `wget`), then the ones that replace a file (`bash`, `git`, `sh`, `vim`, `zsh`).
-- Before any `--force-dotfiles`: `mise dot track` every real file it would replace, such as `~/.profile`, check `mise dot apply --dry-run --force`, and keep `mise dot undo --dry-run` as the list of what is restorable.
+- Before any `--force-dotfiles`: `mise dot track` every real file it would replace, such as `~/.config/git/config`, check `mise dot apply --dry-run --force`, and keep `mise dot undo --dry-run` as the list of what is restorable.
 - Then `mise bootstrap --force-dotfiles` applies the dotfiles and runs the module smoke checks.
 - `--force` on an untracked file replaces it with no backup.
 - Never `mise bootstrap packages prune` or `mise dot apply --prune`.
@@ -142,7 +142,7 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 ## Modules today
 
 - `vim`: minimal plugin-free vimrc linked to `~/.config/vim/vimrc`, loaded by a line prepended to `~/.vimrc`, host overrides go in `~/.vimrc.local`.
-- `ripgrep`: `rg` defaults (no `--follow`, no `--sort=path` which disables parallel search, no vendor glob since rg respects `.gitignore`) rendered from `conf.d/ripgrep/config.tera` (`--hyperlink-format` only for rg 14+) to `~/.config/ripgrep/config`, exported as `RIPGREP_CONFIG_PATH` by `.profile` when readable.
+- `ripgrep`: `rg` defaults (no `--follow`, no `--sort=path` which disables parallel search, no vendor glob since rg respects `.gitignore`) rendered from `conf.d/ripgrep/config.tera` (`--hyperlink-format` only for rg 14+) to `~/.config/ripgrep/config`, exported as `RIPGREP_CONFIG_PATH` by the sh profile when readable.
 - `bat`: `bat` defaults rendered from `conf.d/bat/config.tera` (`--theme=auto:system` only on macOS) to `~/.config/bat/config`, the default path on Linux and macOS (since bat 0.10), so no `BAT_CONFIG_PATH`.
 - `topgrade`: config rendered from `conf.d/topgrade/topgrade.toml.tera` (`pip3` disabled on Android, `waydroid` on Linux) to `~/.config/topgrade/topgrade.toml`, a whole file with no host section, uses the 18.x option names (`ask_retry`, `notify_end`, `self_update` in `disable`), the check greps for the config parse error since the breaking-changes prompt makes a tty-less run exit 1.
 - `atuin`: opt-in shell history search, `~/.config/atuin/config.toml` linked from `conf.d/atuin/config.toml` (no sync, vim keymap, inline UI), `brew:atuin` on macOS and a mise tool on Linux, hooked by `.zshrc` only when `atuin` is on PATH, with `bind_up_arrow = false` in the config, so the shell keeps the up arrow; no bash hook since atuin needs bash-preexec or ble.sh there, which no module installs; in no env set.

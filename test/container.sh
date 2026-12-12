@@ -126,8 +126,7 @@ export MISE_YES=1
 
 # Adopt the bundle as a real host adopts the repo: the clone becomes the global
 # config dir, ~/.config/mise, dotfiles only
-# Debian and Ubuntu skel ship a real ~/.profile, which the symlink would otherwise refuse to replace
-mise bootstrap --adopt /bundles/dotfiles.bundle --only dotfiles --force-dotfiles
+mise bootstrap --adopt /bundles/dotfiles.bundle --only dotfiles
 
 # Unprefixed packages come from apt, as on a real Debian host
 mise bootstrap packages apply
@@ -168,6 +167,12 @@ for shell in bash zsh; do
 	"$shell" -i -c alias | grep -q 'xdg-open' || fail "$shell lacks the linux open alias"
 done
 
+# A login bash and an interactive zsh start without recursion and see the profile
+command -v timeout >/dev/null 2>&1 || fail "timeout is missing"
+timeout 20 bash -lic 'echo ok' | grep -q ok || fail "login bash did not start"
+timeout 20 zsh -lic 'echo ok' | grep -q ok || fail "login zsh did not start"
+timeout 20 bash -lic 'printenv PATH' | grep -q "$HOME/.local/bin" || fail "login bash lacks ~/.local/bin"
+
 # Shell options and ls colors reach the interactive shells
 bash -i -c 'shopt globstar' | grep -q 'on$' || fail "bash lacks globstar"
 zsh -i -c 'setopt' | grep -q interactivecomments || fail "zsh lacks interactivecomments"
@@ -178,7 +183,7 @@ done
 
 mise bootstrap unapply sh bash zsh --dry-run
 # Dry run must leave links in place
-[ -L "$HOME/.profile" ] || fail "dry-run unapply removed .profile"
+[ -L "$HOME/.config/sh/profile" ] || fail "dry-run unapply removed the sh profile"
 
 # The outer run prints the final OK on stdout
 echo "inner checks passed" >&2

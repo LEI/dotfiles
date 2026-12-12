@@ -1,5 +1,11 @@
 [dotfiles]
-"~/.profile" = { source = "profile", variants = [{ os = "unix" }] }
+"~/.config/sh/profile" = { source = "profile", variants = [{ os = "unix" }] }
+
+# Appended, so it runs after the distro defaults and installer appends keep winning
+# A line edit takes no variants, so it is not limited to unix
+[dotfiles."~/.profile/load-dotfiles-profile"]
+line = '[ -f "$HOME/.config/sh/profile" ] && . "$HOME/.config/sh/profile"'
+position = "append"
 
 [env]
 LESS = "--chop-long-lines --no-init --quit-if-one-screen --IGNORE-CASE --RAW-CONTROL-CHARS"
@@ -24,6 +30,6 @@ m = "mise"
 path = 'echo "$PATH" | tr ":" "\n"'
 
 [tasks."check:sh"]
-description = "Smoke check: the deployed profile has valid syntax"
-run = 'sh -n "$HOME/.profile"'
+description = "Smoke check: the deployed profile and its loader line have valid syntax"
+run = 'sh -n "$HOME/.config/sh/profile" && grep --fixed-strings --quiet ".config/sh/profile" "$HOME/.profile"'
 run_windows = []

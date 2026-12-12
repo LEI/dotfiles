@@ -1,7 +1,8 @@
 # ~/.config/bash/bashrc, loaded by a line appended to ~/.bashrc
 
-if [ -f ~/.profile ]; then
-  . ~/.profile
+# Not ~/.profile: the distro one sources ~/.bashrc, which would recurse
+if [ -f ~/.config/sh/profile ]; then
+  . ~/.config/sh/profile
 fi
 
 case $- in

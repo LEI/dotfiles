@@ -1,4 +1,5 @@
-# ~/.profile: POSIX login shell setup
+# ~/.config/sh/profile, loaded by a line appended to ~/.profile and sourced directly by bashrc and zshrc
+# Safe to source more than once, the PATH edits are guarded
 
 export EDITOR="${EDITOR:-vi}"
 
