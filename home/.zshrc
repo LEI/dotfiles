@@ -8,7 +8,7 @@ typeset -U path PATH
 HISTFILE=~/.zsh_history
 HISTSIZE=1000000
 SAVEHIST=1000000
-setopt hist_ignore_dups hist_ignore_space hist_verify share_history
+setopt hist_ignore_dups hist_ignore_space hist_verify
 
 # Refuse to overwrite files on redirect, use >| to force
 setopt NO_CLOBBER
@@ -76,7 +76,12 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 
 # Opt-in atuin module, after mise activate so its tool is on PATH
-command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
+# Without atuin, share history across sessions via the file, which re-reads it at every prompt
+if command -v atuin >/dev/null 2>&1; then
+  eval "$(atuin init zsh)"
+else
+  setopt share_history
+fi
 
 # Opt-in direnv module, for repos that ship an .envrc
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
