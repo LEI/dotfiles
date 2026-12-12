@@ -1,0 +1,11 @@
+# Homebrew on macOS, the aqua mise tool on every Linux, tool only with no shell bindings
+[bootstrap.packages]
+"brew:sk" = { os = "macos" }
+
+[tools]
+"aqua:skim-rs/skim" = { version = "latest", os = ["linux"] }
+
+[tasks."check:sk"]
+description = "Smoke check: sk is installed"
+run = "sk --version"
+run_windows = []
