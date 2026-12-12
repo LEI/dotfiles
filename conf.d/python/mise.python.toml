@@ -1,0 +1,14 @@
+[tools]
+# Neovim provider, installed into the mise python
+python = { version = "latest", postinstall = "python -m pip install pynvim" }
+# Mise installs pypi: tools and creates venvs with uv when it is present
+# A global CLI goes in the module of its purpose as a "pypi:<pkg>" entry, next to uv
+uv = "latest"
+
+[settings.python]
+# Mise recommends uv for virtualenvs: let it create and activate the venv of a uv project
+uv_venv_auto = "create|source"
+
+[tasks."check:python"]
+description = "Smoke check: python and uv are installed"
+run = 'python --version && uv --version'

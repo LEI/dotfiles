@@ -1,0 +1,7 @@
+[tools]
+# A global CLI goes here as a "go:<module>" entry
+go = { version = "latest", postinstall = "go install github.com/Gelio/go-global-update@latest" }
+
+[tasks."check:go"]
+description = "Smoke check: go is installed"
+run = 'go version'
