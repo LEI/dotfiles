@@ -1,0 +1,5 @@
+[shell_alias]
+# Short notification sound
+beep = "afplay --rate 3 --time 0.3 --volume 3 /System/Library/Sounds/Glass.aiff"
+# Reload the shell as a login shell
+reload = 'exec ${SHELL} -l'

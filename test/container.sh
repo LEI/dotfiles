@@ -110,6 +110,11 @@ for tool in bat rg; do
 	case "$(mise which "$tool")" in "$HOME"/.local/share/mise/*) ;; *) fail "$tool is not a mise tool" ;; esac
 done
 
+# The platform file conf.d/sh/mise.linux.toml reaches both interactive shells
+for shell in bash zsh; do
+	"$shell" -i -c alias | grep -q 'xdg-open' || fail "$shell lacks the linux open alias"
+done
+
 mise bootstrap unapply sh bash zsh --dry-run
 # Dry run must leave links in place
 [ -L "$HOME/.profile" ] || fail "dry-run unapply removed .profile"

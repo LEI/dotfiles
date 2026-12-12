@@ -1,0 +1,10 @@
+[shell_alias]
+# Human-readable units
+free = "free --human"
+# Open with the default application
+open = "xdg-open"
+# Clipboard shims for the macOS commands, X11 variant
+pbcopy = "xclip -selection clipboard"
+pbpaste = "xclip -selection clipboard -o"
+# Reload the shell
+reload = 'exec ${SHELL} -i'
