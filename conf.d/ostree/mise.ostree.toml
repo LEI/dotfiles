@@ -9,4 +9,4 @@ prefer = []
 
 [tasks."check:ostree"]
 description = "Smoke check: this is an ostree host"
-run = 'test -e /run/ostree-booted'
+run = "test -e /run/ostree-booted"

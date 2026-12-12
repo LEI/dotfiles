@@ -13,4 +13,4 @@ cat = "bat"
 
 [tasks."check:bat"]
 description = "Smoke check: bat is installed and accepts its config"
-run = 'echo x | bat --plain >/dev/null'
+run = "echo x | bat --plain >/dev/null"

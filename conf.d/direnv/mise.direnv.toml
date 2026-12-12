@@ -4,4 +4,4 @@ direnv = { names = { winget = "direnv.direnv" } }
 
 [tasks."check:direnv"]
 description = "Smoke check: direnv is installed and prints its shell hooks"
-run = 'direnv hook bash >/dev/null && direnv hook zsh >/dev/null'
+run = "direnv hook bash >/dev/null && direnv hook zsh >/dev/null"

@@ -13,7 +13,8 @@ prefer_offline = true
 idiomatic_version_file_enable_tools = ["go", "node", "python"]
 
 [bootstrap.macos]
-# Homebrew and the /usr/bin/git shim need the Xcode Command Line Tools, installed headless when missing
+# Homebrew and the /usr/bin/git shim need the Xcode Command Line Tools
+# Installed headless when missing
 command_line_tools = true
 
 [bootstrap.packages]

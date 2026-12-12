@@ -9,7 +9,8 @@
 [dotfiles]
 "~/.config/topgrade/topgrade.toml" = { source = "topgrade.toml.tera", mode = "template" }
 
-# The breaking-changes prompt makes every run exit 1 without a tty, so the check looks for the parse error instead of the exit code
+# The breaking-changes prompt makes every run exit 1 without a tty
+# So the check looks for the parse error instead of the exit code
 [tasks."check:topgrade"]
 description = "Smoke check: topgrade is installed and accepts its config"
 run = '''

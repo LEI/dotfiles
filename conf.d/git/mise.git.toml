@@ -12,4 +12,4 @@ default = ""
 
 [tasks."check:git"]
 description = "Smoke check: git parses its config"
-run = 'git config --list >/dev/null'
+run = "git config --list >/dev/null"

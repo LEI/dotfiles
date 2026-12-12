@@ -10,4 +10,4 @@ atuin = { version = "latest", os = ["linux"] }
 
 [tasks."check:atuin"]
 description = "Smoke check: atuin is installed and loads its config"
-run = 'atuin info >/dev/null'
+run = "atuin info >/dev/null"
