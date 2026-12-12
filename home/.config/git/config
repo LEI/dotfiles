@@ -1,0 +1,24 @@
+[init]
+	defaultBranch = main
+
+[pull]
+	ff = only
+
+[push]
+	autoSetupRemote = true
+
+[fetch]
+	prune = true
+
+[rerere]
+	enabled = true
+
+# Identity lives outside the repo, one file per host, a missing file is ignored
+[include]
+	path = ~/.config/git/identity.local
+
+[includeIf "gitdir:~/src/github.com/"]
+	path = ~/.config/git/identity.github
+
+[includeIf "gitdir:~/src/work/"]
+	path = ~/.config/git/identity.work

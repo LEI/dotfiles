@@ -1,0 +1,9 @@
+[bootstrap.packages]
+git = "latest"
+
+[dotfiles]
+"~/.config/git/config" = {}
+
+[tasks."check:git"]
+description = "Smoke check: git parses its config"
+run = 'git config --list >/dev/null'
