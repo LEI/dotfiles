@@ -1,0 +1,16 @@
+# Touch ID for sudo, loaded on macOS only by auto_env through the mise.macos.toml name
+# Only pam_tid, which ships with macOS: PAM can fail the whole sudo stack when a listed
+# module is missing, so a Homebrew helper such as pam_reattach stays out
+# Inside tmux sudo asks for the password, deleting the file restores password-only sudo
+[bootstrap.files."/etc/pam.d/sudo_local"]
+os = "macos"
+owner = "root"
+group = "wheel"
+mode = "0444"
+content = """
+auth       sufficient     pam_tid.so
+"""
+
+[tasks."check:touch-id"]
+description = "Smoke check: sudo_local enables Touch ID"
+run = '[ "$(uname -s)" != Darwin ] || grep -q "pam_tid.so" /etc/pam.d/sudo_local'

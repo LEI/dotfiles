@@ -1,0 +1,90 @@
+# macOS user defaults, loaded on macOS only by auto_env through the mise.macos.toml name
+# mise applies [bootstrap.settings.macos] itself and writes only what differs, but
+# it never records a prior value and unapply leaves preferences alone
+
+[bootstrap.hooks]
+# Apps that cache their preferences show a change only after a relaunch, opt in here
+# post-defaults = "killall Dock Finder SystemUIServer || true"
+
+# Keyboard backlight on, in root's preferences, which native mise never writes
+# Run from tasks only, never from a bootstrap hook, so sudo does not prompt on every bootstrap
+# Writes only when the backlight is muted, a missing key means unmuted
+[tasks."macos-defaults:root"]
+description = "Turn the keyboard backlight on, with sudo"
+run = '''
+[ "$(uname -s)" = Darwin ] || exit 0
+plist=/var/root/Library/Preferences/com.apple.CoreBrightness.plist
+key=:KeyboardBacklight:KeyboardBacklightMuted
+pb=/usr/libexec/PlistBuddy
+[ "$(sudo "$pb" -c "Print $key" "$plist" 2>/dev/null)" = true ] || exit 0
+sudo "$pb" -c "Set $key false" "$plist" && sudo killall cfprefsd corebrightnessd && echo "keyboard backlight unmuted"
+'''
+raw = true
+
+[tasks."check:macos-defaults"]
+description = "Smoke check: every declared macOS default is set on macOS"
+run = '[ "$(uname -s)" != Darwin ] || mise bootstrap macos defaults status --missing'
+
+# Selection from the Mathias Bynens .macos
+
+[bootstrap.settings.macos.dock]
+autohide = true
+tilesize = 36
+show_recents = false
+mru_spaces = false
+
+[bootstrap.settings.macos.finder]
+show_pathbar = true
+show_status_bar = true
+sort_folders_first = true
+preferred_view_style = "list"
+show_extensions_warning = false
+
+[bootstrap.settings.macos.keyboard]
+key_repeat = 1
+initial_key_repeat = 10
+press_and_hold = false
+automatic_capitalization = false
+automatic_spelling_correction = false
+
+# No named keys for these, so they go through the raw table
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleShowAllExtensions = true
+NSAutomaticDashSubstitutionEnabled = false
+NSAutomaticPeriodSubstitutionEnabled = false
+NSAutomaticQuoteSubstitutionEnabled = false
+
+# Candidates, commented out until vetted
+
+# [bootstrap.settings.macos.finder]
+# show_all_files = true
+
+# Natural scroll, set by the sed filter over the Mathias Bynens .macos
+# [bootstrap.settings.macos.defaults.NSGlobalDomain]
+# "com.apple.swipescrolldirection" = true
+
+# [bootstrap.settings.macos.defaults."com.apple.dock"]
+# minimize-to-application = false
+
+# WindowPlacement: 0 system, 1 smart, 2 size and position, 3 position
+# [bootstrap.settings.macos.defaults."com.googlecode.iterm2"]
+# AllowClipboardAccess = true
+# ClickToSelectCommand = false
+# EnableAPIServer = true
+# WindowPlacement = 2
+
+# [bootstrap.settings.macos.defaults."org.hammerspoon.Hammerspoon"]
+# MJConfigFile = "~/.config/hammerspoon/init.lua"
+
+# Menu bar item spacing
+# [[bootstrap.settings.macos.defaults_entries]]
+# domain = "NSGlobalDomain"
+# key = "NSStatusItemSpacing"
+# host = "current"
+# value = 12
+#
+# [[bootstrap.settings.macos.defaults_entries]]
+# domain = "NSGlobalDomain"
+# key = "NSStatusItemSelectionPadding"
+# host = "current"
+# value = 8

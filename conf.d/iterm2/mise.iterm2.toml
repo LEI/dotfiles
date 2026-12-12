@@ -1,0 +1,7 @@
+[tools]
+"pypi:it2" = { version = "latest", os = ["macos"] }
+uv = "latest"
+
+[tasks."check:iterm2"]
+description = "Smoke check: it2 is installed on macOS"
+run = '[ "$(uname -s)" != Darwin ] || it2 --version'
