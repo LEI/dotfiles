@@ -1,0 +1,6 @@
+[dotfiles]
+"~/.curlrc" = {}
+
+[tasks."check:curl"]
+description = "Smoke check: curl reports no problem with ~/.curlrc"
+run = '[ -z "$(curl --silent --fail file:///dev/null 2>&1)" ]'
