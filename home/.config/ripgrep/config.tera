@@ -1,0 +1,10 @@
+--glob=!.git/
+--hidden
+{#- ripgrep 13 rejects --hyperlink-format, so emit it only for 14 and later #}
+{#- rg is absent on a first apply, which runs before the tools install, so a missing rg reads as 0.0.0 #}
+{%- set version = exec(command="rg --version 2>/dev/null || echo 'ripgrep 0.0.0'") | split(pat="\n") | first | split(pat=" ") | nth(n=1) %}
+{%- if version is semver_matching(requirement=">=14") %}
+--hyperlink-format=file
+{%- endif %}
+--no-heading
+--smart-case

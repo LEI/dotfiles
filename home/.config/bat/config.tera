@@ -1,0 +1,5 @@
+{#- --theme=auto:system follows the macOS appearance #}
+{%- if os() == "macos" %}
+--theme=auto:system
+{%- endif %}
+--italic-text=always
