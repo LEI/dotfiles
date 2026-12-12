@@ -10,6 +10,13 @@
 [fetch]
 	prune = true
 
+# Pushes use ssh, fetches stay https so public clones need no key
+[url "git@github.com:"]
+	pushInsteadOf = https://github.com/
+
+[url "git@gitlab.com:"]
+	pushInsteadOf = https://gitlab.com/
+
 [rerere]
 	enabled = true
 
