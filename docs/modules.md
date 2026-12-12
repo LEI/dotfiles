@@ -1,0 +1,152 @@
+# Modules
+
+- The repo root is the mise config dir: `mise bootstrap --adopt 'LEI/dotfiles?ref=next'` clones it to `~/.config/mise`, and `home/` mirrors the home directory.
+- One module per tool: a folder fragment `conf.d/<tool>/mise.<tool>.toml`, even with a single file, its sources at their home path under `home/`.
+- Plain sources (`.bashrc`, `.config/git/config`): the `[dotfiles]` entry omits `source`, mise reads the same path under `dotfiles.root`, set to `{{ mise_config_dir }}/home` in the base config.
+- Templates keep the `.tera` extension and an explicit `source`, relative to the module folder, such as `../../home/.config/bat/config.tera`, so a wrong entry fails with "source does not exist" instead of deploying raw template text.
+- A one-line task stays inline in its TOML, a task with logic becomes a script linted by shellcheck and shfmt, `scripts/<task>.sh` for a repo task.
+- A `tasks/` directory at the root would be global on every host, so repo-only tasks live in `config.dev.toml` instead, see [development](development.md).
+- The module file is `mise.<module>.toml`, never `mise.toml`: mise loads `conf.d/<module>/mise.<module>.toml` only under that env name, while a `mise.toml` loads on every host and defeats the opt-in, a bats test guards it.
+- Private tools, such as a repo cloned over ssh, never go in a tracked file: put them in an untracked `mise.<module>.local.toml` in the module folder, which mise loads for the same env name and lets override it, on the machines with access only.
+- `*.local.toml` is gitignored.
+- An external module repo, one kept outside the dotfiles, is cloned and linked from an untracked `conf.d/<name>/mise.<name>.local.toml`: a `[bootstrap.repos]` entry such as `"~/src/<name>" = { url = "<git url>" }` clones it, and a `[dotfiles]` entry such as `"~/.config/mise/conf.d/<name>" = { source = "~/src/<name>/module" }` links its module folder (a directory symlink) as a conf.d fragment.
+- The fragment's env files then load per `MISE_ENV`, so the module is enabled by listing `<name>` in the `env` list like any other.
+- The link lands inside the checkout, so name it `<name>.local`: gitignore covers `/conf.d/*.local` and `/conf.d/dotfiles-tracking.toml`, the rest of `conf.d/` is tracked.
+- Each module carries a one-line `[tasks."check:<module>"]` smoke check in its own config file that reads the deployed config and fails on a bad one, so `mise run check` (the base config task that depends on `check:*`) runs the checks of the enabled modules only, and plain `mise bootstrap` ends with it through the `bootstrap` task.
+- The check of a single-OS module (`iterm2`, `vetu`) passes without probing on the other OS, as its tool is limited by `os`.
+- A host profile is only the `env` list of modules (mise exposes it as `MISE_ENV`), set in the untracked `miserc.local.toml` (see the `.example`).
+- A module is a folder: `conf.d/<module>/mise.<module>.toml` is opt-in, it loads only when `<module>` is in `env`.
+- `conf.d/<module>/mise.macos.toml` and `mise.linux.toml` load on that platform without being listed, as `miserc.toml` sets `auto_env = true` (mise loads them by default from 2027.6.0), and they also survive `-E <envs>`.
+- Platform env names (`unix`, `macos`, `linux`, `windows`, `<os>-<arch>` such as `macos-arm64`) are reserved for those files, so opt-in modules never use them, and `auto_env` does not expand an `env_sets` entry of the same name.
+- No other profile mechanism exists.
+- `mise.dev.lock` locks the repo's own dev tooling (`MISE_ENV=dev`) and is committed.
+- The global lock is per machine: `lockfile = true` in the base config writes `mise.lock` into the checkout, and it is gitignored.
+- Sets: the module lists of `workstation` (the default) and `server` are in `miserc.toml`, and mise 2026.11.1 or later expands a set one level, so the local `env` replaces any shared one.
+- Change the profile with `env = [...]` in `miserc.local.toml` or `-E <envs> --save-env` at bootstrap, for example `-E server` or `-E ostree`.
+
+## Packages per system
+
+Each module picks the installer per system with native mise keys, never a template.
+- The system package manager installs system-level tools (shell, curl, git, vim), mise tools install user-space CLIs on Linux, such as `bat` and `ripgrep` (`brew:` on macOS, a mise tool with `os = ["linux"]`).
+- Re-evaluate the installer for each new tool: layering on an ostree host, or another manager, when it is clearly preferred.
+- An unprefixed `[bootstrap.packages]` key uses the system manager: brew on macOS, apt on Debian, Ubuntu and WSL2, dnf on Fedora Workstation.
+- A key with a manager prefix and `os`, such as `"brew:topgrade" = { os = "macos" }`, pins one system, and `names = { apt = "...", dnf = "..." }` maps a package whose name differs.
+- A tool that no system packages goes in `[tools]`, with `os = [...]` when one system gets it another way.
+- An ostree host (Fedora Atomic) lists `ostree` in `env`: mise refuses dnf there unless `system_packages.ostree = "layer"`, so `conf.d/ostree/mise.ostree.toml` sets `system_packages.prefer = []`, which skips every unprefixed package with a warning, and the user-space CLIs come from their own modules as mise tools instead of layering them.
+- No tool may live in `conf.d/ostree/mise.ostree.toml`: mise cannot scope a tool to two envs at once (verified 2026-12-11 by experiment with mise 2026.12.2), so each module scopes its tool by `os`.
+- mise has no distro or ostree filter on a package or a tool, so the host kind is selected the one way a host picks anything, by its `env` list.
+- Layer only what the base image cannot replace, such as zsh as a login shell: `MISE_SYSTEM_PACKAGES_OSTREE=layer mise bootstrap packages apply dnf:zsh`, then reboot.
+- Sources, verified 2026-12-11: mise `docs/bootstrap/packages/index.md` (unprefixed keys, `os`, `names`, `prefer`), `docs/bootstrap/packages/dnf.md` (ostree) and `docs/dev-tools/index.md` (tool `os`) in https://github.com/jdx/mise, and an empty `prefer` skipping unprefixed keys checked with `mise bootstrap packages status` on mise 2026.12.2.
+
+## Config formats
+
+- Prefer a runtime check inside the config when its format has one, such as vim `exists()` or `has('patch-...')`.
+- When the format has none (ripgrep, bat, tmux), render it at apply time with a `mode = "template"` Tera template that uses `exec()` to detect the installed version.
+- A first apply renders templates before the tools install, so a version probe falls back to a version that drops only the gated option, the next apply adds it.
+- Never drop an option to fit an old host.
+- Never follow symlinks by default in search tools (`--follow`), since a home-dir walk enters linked trees.
+
+## Existing targets
+
+- A symlink entry never replaces a real file.
+- Inspect with `mise dot apply --dry-run` and back up before `--force`.
+
+## Testing policy
+
+- Every module has a `check:<module>` task.
+- Every script with branching logic gets a bats test against a scratch HOME, written RED first for a bug fix.
+- Coverage is informational only, since kcov is Linux-only for sh.
+- Anything that uses a paid service or acts remotely is opt-in by explicit name, never part of a default test task.
+
+## Procedures
+
+Verified in containers on 2026-12-11 with mise 2026.12.6.
+
+### Remove a module
+
+- Never just delete the module file or drop it from `env` first.
+- Run `mise dot status` and fix any `differs`.
+- Run `mise bootstrap unapply <module> --dry-run`, review, then run it again with `--yes`, never with `--force`.
+- Then drop the module from `env` and delete its config.
+- Packages stay installed.
+- Never run `mise bootstrap packages prune` with brew, it also removes formulae installed by hand.
+- An edited file makes the batch fail with "use --force".
+
+### Rename a module
+
+- Rename the `conf.d/<old>` folder and its `mise.<old>.toml` and the `env` entry together.
+- Records match by target path, so the next apply is a no-op.
+
+### First apply on a host with existing files
+
+- Run `mise dot track <targets>`, then `mise dot apply --yes --force`, since a symlink entry never replaces a file even when it is tracked.
+- `mise dot undo --yes` restores the originals.
+- Run `mise dot untrack` once the new files are kept.
+- Without tracking, template entries overwrite an unrecorded file silently and symlink entries refuse.
+- `track` writes `conf.d/dotfiles-tracking.toml` into the repo, it is gitignored.
+- A distro default `~/.bashrc` is such a file, and so is `~/.zshrc` once zsh is installed: track only the ones that exist, such as `mise dot track ~/.bashrc` on Fedora, then apply with `--force`, and `mise dot undo --yes` restores them.
+
+### Migrate an existing machine
+
+For a host whose home is already managed, by hand or by another dotfiles tool.
+- Preview first, nothing is written: `MISE_CONFIG_DIR=<checkout> MISE_TRUSTED_CONFIG_PATHS=<checkout> MISE_ENV=<modules>` with `mise dot diff`, `mise bootstrap plan` and `mise install --dry-run`.
+- Stop the other tool from managing the targets of the modules being adopted, `~/.config/mise` included.
+- Move an existing `~/.config/mise` aside with a dated name, since `--adopt` refuses one that is not a git checkout with an origin, and carry over its untracked files such as a `tools.toml`.
+- Run `mise bootstrap --adopt 'LEI/dotfiles?ref=next'`, it stops at the first real file it would replace.
+- Before enabling `git`, write `~/.config/git/identity.local` (or `.github`, `.work`) with the user name, email and signing setup, since the repo config holds no identity.
+- Start with the modules that only create files (`bat`, `curl`, `readline`, `ripgrep`, `wget`), then the ones that replace a file (`bash`, `git`, `sh`, `vim`, `zsh`).
+- Before any `--force-dotfiles`: `mise dot track` every real file it would replace, such as `~/.bashrc` (and `~/.zshrc` if it exists), check `mise dot apply --dry-run --force`, and keep `mise dot undo --dry-run` as the list of what is restorable.
+- Then `mise bootstrap --force-dotfiles` applies the dotfiles and runs the module smoke checks.
+- `--force` on an untracked file replaces it with no backup.
+- Never `mise bootstrap packages prune` or `mise dot apply --prune`.
+
+### Bootstrap from a bundle
+
+The [README quickstart](../README.md#quickstart) is the default flow.
+This variant is for a host that cannot reach the remote, or has no GitHub auth, and also suits an ostree host.
+- Install mise first, see the [official install docs](https://mise.jdx.dev/installing-mise.html), 2026.11.1 or later for the sets.
+- On a machine with the repo: `git bundle create dotfiles.bundle HEAD main`, `HEAD` is required for the clone to have a checked out branch.
+- On the host, run the quickstart command with the bundle in place of `LEI/dotfiles`: `mise bootstrap --adopt <file.bundle>`.
+- The clone's `origin` is the bundle file: `git -C ~/.config/mise remote set-url origin https://github.com/LEI/dotfiles.git`, a public fetch needs no auth.
+- For a home managed another way, see [migrate an existing machine](#migrate-an-existing-machine), and [first apply on a host with existing files](#first-apply-on-a-host-with-existing-files) for the tracking details.
+- On an ostree host, see [ostree host](#ostree-host).
+
+### Ostree host
+
+- List `ostree` in `env` and the modules by name rather than a set, such as `env = ["ostree", "bash", "bat", "curl", "git", "readline", "ripgrep", "sh"]`, adding `zsh` once it is layered.
+- `ostree` skips every system package, so `mise bootstrap` runs through instead of stopping on dnf, and the `bat` and `ripgrep` modules install their tools with mise as on every Linux.
+- Check `command -v git curl zsh vim` first: git and curl come with the image, zsh does not, so `check:zsh` fails until it is layered (see Packages per system), and vim may be only `vim-minimal`.
+- Rehearse with a Fedora container and `touch /run/ostree-booted`, the file mise detects an ostree host by.
+
+## Modules today
+
+- `vim`: minimal plugin-free vimrc linked to `~/.config/vim/vimrc`, loaded by a line prepended to `~/.vimrc`, host overrides go in `~/.vimrc.local`.
+- `ripgrep`: `rg` defaults (no `--follow`, no `--sort=path` which disables parallel search, no vendor glob since rg respects `.gitignore`) rendered from `home/.config/ripgrep/config.tera` (`--hyperlink-format` only for rg 14+) to `~/.config/ripgrep/config`, exported as `RIPGREP_CONFIG_PATH` by `.profile` when readable.
+- `bat`: `bat` defaults rendered from `home/.config/bat/config.tera` (`--theme=auto:system` only on macOS) to `~/.config/bat/config`, the default path on Linux and macOS (since bat 0.10), so no `BAT_CONFIG_PATH`.
+- `topgrade`: config rendered from `home/.config/topgrade/topgrade.toml.tera` (`pip3` disabled on Android, `waydroid` on Linux) to `~/.config/topgrade/topgrade.toml`, a whole file with no host section, uses the 18.x option names (`ask_retry`, `notify_end`, `self_update` in `disable`), the check greps for the config parse error since the breaking-changes prompt makes a tty-less run exit 1.
+- `readline`: `.inputrc` linked to `~/.inputrc` (readline has no XDG path, only `INPUTRC`), includes `/etc/inputrc` first and sets case-insensitive, list-on-first-Tab and symlinked-dir completion, no package since the system bash brings readline.
+- `curl`: `.curlrc` linked to `~/.curlrc` (the XDG path needs `XDG_CONFIG_HOME` set and curl 7.73+), shows errors and caps the connect time, leaves redirects to each caller (`-L`) since a global location would change scripts that read the raw status code, no package since the system curl is present on every host.
+- `wget`: `.wgetrc` linked to `~/.wgetrc`, where wget reads it unless `WGETRC` is set (the manual lists no XDG path), fewer tries and shorter connect and read timeouts, no package since the system wget is not guaranteed but is not installed by this module either.
+- `go`: go with `go-global-update` as postinstall.
+- `node`: node LTS with `@cspell/dict-fr-fr` and `neovim` as postinstall libraries, `pnpm` and `yarn` as `npm:` tools; no `npm_args = "--ignore-scripts=false"` is set anywhere, add it only for a tool that fails without its install script and note which.
+- `bun`: bun.
+- `python`: python (with `pynvim` as postinstall) and uv, CLIs are `pypi:` entries in the module of their purpose.
+- Each `pypi:` module also declares `uv = "latest"`, which the pypi backend installs with, so it works without `python`; keep the same version as `python`, since the last loaded entry wins.
+- `pipx:` is the older name of the `pypi:` backend.
+- `check-jsonschema`, `lizard`, `recoverpy`: one `pypi:` tool each.
+- `postgres`: `pg_activity` with the `psycopg` extra.
+- `opentofu`: `tofuref`.
+- `jupyter`: `euporie`.
+- Never added: `mermaid-cli`, which needs a npm trust policy exclusion and pulls a full Chromium.
+- `usage`, `goss`: one tool each.
+- `secrets`: `bitwarden-secrets-manager`.
+- `iterm2`: `it2` on macOS.
+- `systemctl-tui`: Linux only, loaded automatically on Linux through `mise.linux.toml`.
+- `vetu`: Linux only.
+- `macos-defaults`: user defaults declared in `[bootstrap.settings.macos]`, loaded automatically on macOS through `mise.macos.toml`, with a first batch of Dock, Finder, keyboard and typing settings.
+  mise applies them natively with `mise bootstrap macos defaults apply` and writes only what differs, but records no prior value, and `unapply` and removing a declaration leave the preference as is.
+  Dock, Finder and SystemUIServer need a relaunch, opt in with the commented `post-defaults` hook.
+- `touch-id`: Touch ID for sudo through `/etc/pam.d/sudo_local`, macOS only, loaded automatically through `mise.macos.toml`.
+  Applying it replaces an existing `sudo_local`, so back it up first and keep a root shell open until `sudo -k; sudo true` works; deleting the file restores password-only sudo.
+  `mise run macos-defaults:root` turns the keyboard backlight on in root's preferences, which native mise never writes, with a single sudo process, on macOS only, from tasks only so a bootstrap never prompts for sudo, and it is unverified until applied once.
+- Tool modules are in no set, list them in `env` by name.
