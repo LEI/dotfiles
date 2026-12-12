@@ -70,6 +70,9 @@ zstyle ':completion:*' menu select
 # Case-insensitive, partial-word, then substring matching
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
 
+# Color completion lists like ls
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 
 # Opt-in atuin module, after mise activate so its tool is on PATH
