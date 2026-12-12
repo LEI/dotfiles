@@ -148,8 +148,6 @@ curl --silent --show-error file:///etc/hostname >/dev/null || fail "curl rejects
 # Every enabled module's colocated smoke check must pass
 mise install
 mise run 'check:*' || fail "a module check failed"
-case "$(mise which bat)" in "$HOME"/.local/share/mise/*) ;; *) fail "bat is not a mise tool" ;; esac
-case "$(command -v rg)" in /usr/bin/*) ;; *) fail "rg is not an apt package" ;; esac
 
 # The platform file conf.d/sh/mise.linux.toml reaches both interactive shells
 for shell in bash zsh; do

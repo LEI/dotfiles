@@ -17,6 +17,7 @@
 - Each module carries a one-line `[tasks."check:<module>"]` smoke check in its own config file that reads the deployed config and fails on a bad one, so `mise run check` (the base config task that depends on `check:*`) runs the checks of the enabled modules only, and plain `mise bootstrap` ends with it through the `bootstrap` task.
 - A package that needs no config is an inline module: one `[bootstrap.packages]` line in `config.toml` tagged `env = "<name>"`, enabled by listing `<name>` in `env` or in a set.
 - An untagged entry there, such as `jq`, installs on every profile.
+- `check:packages` fails the bootstrap when a declared package or tool is missing (`mise bootstrap packages status --missing` and `mise ls --missing`).
 - `check:env` (`scripts/check-env.sh`) fails the bootstrap when a name of the resolved `env` list is none of: a `conf.d/<name>` or `conf.d/<name>.local` folder, a `conf.d/*/mise.<name>.toml` file, a platform name, a host trait or a tag in `[bootstrap.packages]`, since mise ignores unknown env names silently.
 - The task passes the list with sets already expanded, so the script never parses `miserc.toml`.
 - The check of a single-OS module (`iterm2`) passes without probing on the other OS, as its tool is limited by `os`.

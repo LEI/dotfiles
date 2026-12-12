@@ -27,6 +27,10 @@ description = "Smoke check: every enabled env name matches a module, config or p
 run = '"{{mise_config_dir}}/scripts/check-env.sh" "{{mise_config_dir}}" {{ mise_env | join(sep=" ") }}'
 run_windows = []
 
+[tasks."check:packages"]
+description = "Smoke check: every declared package and tool is installed"
+run = ["mise bootstrap packages status --missing", "mise ls --missing"]
+
 [tasks.check]
 description = "Run the smoke checks of the enabled modules"
 depends = ["check:*"]
