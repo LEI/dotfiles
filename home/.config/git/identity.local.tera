@@ -1,0 +1,5 @@
+{#- Name only, emails come from the per-directory identity files #}
+{%- if vars.GIT_AUTHOR_NAME | default(value="") %}
+[user]
+	name = {{ vars.GIT_AUTHOR_NAME }}
+{%- endif %}

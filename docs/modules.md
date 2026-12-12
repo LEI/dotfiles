@@ -94,7 +94,9 @@ For a host whose home is already managed, by hand or by another dotfiles tool.
 - Stop the other tool from managing the targets of the modules being adopted, `~/.config/mise` included.
 - Move an existing `~/.config/mise` aside with a dated name, since `--adopt` refuses one that is not a git checkout with an origin, and carry over its untracked files such as a `tools.toml`.
 - Run `mise bootstrap --adopt 'LEI/dotfiles?ref=next'`, it stops at the first real file it would replace.
-- Before enabling `git`, write `~/.config/git/identity.local` (or `.github`, `.work`) with the user name, email and signing setup, since the repo config holds no identity.
+- The `git` module renders `~/.config/git/identity.local` with the user name from the `GIT_AUTHOR_NAME` var, asked by `mise bootstrap --prompt-vars` or set with `mise vars GIT_AUTHOR_NAME="Your Name"`, an unset var renders an empty file.
+- Emails are never global (`useConfigOnly` makes git refuse to commit without one): write them by hand in the untracked per-directory files `~/.config/git/identity.github` and `~/.config/git/identity.work`, such as `[user]` with `email = you@example.com`, plus any signing setup.
+- Apply overwrites a hand-edited `identity.local`, keep manual identity in those per-directory files.
 - Start with the modules that only create files (`bat`, `curl`, `readline`, `ripgrep`, `wget`), then the ones that replace a file (`bash`, `git`, `sh`, `vim`, `zsh`).
 - Before any `--force-dotfiles`: `mise dot track` every real file it would replace, such as `~/.bashrc` (and `~/.zshrc` if it exists), check `mise dot apply --dry-run --force`, and keep `mise dot undo --dry-run` as the list of what is restorable.
 - Then `mise bootstrap --force-dotfiles` applies the dotfiles and runs the module smoke checks.

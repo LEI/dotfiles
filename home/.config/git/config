@@ -13,6 +13,10 @@
 [rerere]
 	enabled = true
 
+[user]
+	# Git then refuses to guess an identity from user and hostname
+	useConfigOnly = true
+
 # Identity lives outside the repo, one file per host, a missing file is ignored
 [include]
 	path = ~/.config/git/identity.local

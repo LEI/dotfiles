@@ -13,8 +13,10 @@ curl -fsSL https://mise.run | sh
 Then adopt the `next` branch:
 
 ```sh
-mise bootstrap --adopt 'LEI/dotfiles?ref=next'
+mise bootstrap --adopt --prompt-vars 'LEI/dotfiles?ref=next'
 ```
+
+Non-interactively, pass the answers instead: `GIT_AUTHOR_NAME="Your Name" mise bootstrap --adopt 'LEI/dotfiles?ref=next'`, or save one later with `mise vars GIT_AUTHOR_NAME="Your Name"`.
 
 Drop `?ref=next` once `next` becomes `main`.
 
