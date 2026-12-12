@@ -1,0 +1,12 @@
+[tools]
+# ipykernel gives euporie a local Python kernel inside its own environment
+"pypi:euporie" = { version = "latest", with = ["ipykernel"] }
+uv = "latest"
+
+[tasks."check:notebook"]
+description = "Smoke check: euporie is installed and its environment has a kernel"
+# The uv tool environment sits in a folder named after the package, in the install dir
+run = '''
+euporie-notebook --version
+"$(mise where pypi:euporie)/euporie/bin/python" -c "import ipykernel"
+'''

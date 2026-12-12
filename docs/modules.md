@@ -160,7 +160,7 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - `pipx:` is the older name of the `pypi:` backend.
 - `lizard`: one `pypi:` tool.
 - `postgres`: `pg_activity` with the `psycopg` extra.
-- `jupyter`: `euporie`.
+- `notebook`: terminal notebooks with `euporie` and `ipykernel` in its environment, so a local Python kernel works, checked by `check:notebook`.
 - Never added: `mermaid-cli`, which needs a npm trust policy exclusion and pulls a full Chromium.
 - `secrets`: `bitwarden-secrets-manager`.
 - `iterm2`: `it2` on macOS.
