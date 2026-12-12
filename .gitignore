@@ -1,0 +1,10 @@
+# Per machine overrides that mise loads beside a module, such as private tools
+*.local.toml
+# Per machine global locks, written next to the config
+mise.lock
+mise.*.lock
+# The committed lock of the dev tooling, written for MISE_ENV=dev
+!mise.dev.lock
+# Machine-local fragments: mise dot track writes dotfiles-tracking.toml, a local module config links external module repos
+/conf.d/dotfiles-tracking.toml
+/conf.d/*.local
