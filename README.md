@@ -4,7 +4,7 @@ Mise-based dotfiles in mise's native bootstrap layout: the repo root is the glob
 
 ## Quickstart
 
-[Install mise](https://mise.jdx.dev/installing-mise.html) 2026.11.1 or later first, for example on a host without it:
+[Install mise](https://mise.jdx.dev/installing-mise.html) 2026.11.6 or later first, for example on a host without it:
 
 ```sh
 curl -fsSL https://mise.run | sh

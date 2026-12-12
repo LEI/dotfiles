@@ -125,7 +125,7 @@ For a host whose home is already managed, by hand or by another dotfiles tool.
 
 The [README quickstart](../README.md#quickstart) is the default flow.
 This variant is for a host that cannot reach the remote, or has no GitHub auth, and also suits an ostree host.
-- Install mise first, see the [official install docs](https://mise.jdx.dev/installing-mise.html), 2026.11.1 or later for the sets.
+- Install mise first, see the [official install docs](https://mise.jdx.dev/installing-mise.html), 2026.11.6 or later for the sets and per-manager package names.
 - On a machine with the repo: `git bundle create dotfiles.bundle HEAD main`, `HEAD` is required for the clone to have a checked out branch.
 - On the host, run the quickstart command with the bundle in place of `LEI/dotfiles`: `mise bootstrap --adopt <file.bundle>`.
 - The clone's `origin` is the bundle file: `git -C ~/.config/mise remote set-url origin https://github.com/LEI/dotfiles.git`, a public fetch needs no auth.
