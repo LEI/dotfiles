@@ -105,7 +105,8 @@ Verified in containers on 2026-12-11 with mise 2026.12.6.
 - Without tracking, template entries overwrite an unrecorded file silently and symlink entries refuse.
 - `track` writes `conf.d/dotfiles-tracking.toml` into the repo, it is gitignored.
 - A distro default `~/.profile`, `~/.bashrc` or `~/.zshrc` is not such a file: the loader line is appended to it in place, so it needs no tracking and no `--force`.
-- A `~/.profile`, `~/.bashrc` or `~/.zshrc` that is a symlink into the repo (from an earlier bootstrap) is refused by the line edit: remove the link first, with `mise dot unapply ~/.profile ~/.bashrc ~/.zshrc` before pulling the change (deleting an entry leaves its link in place), or `trash` the links, then apply, which creates the file from the line.
+- A `~/.profile`, `~/.bashrc` or `~/.zshrc` that is a symlink into the repo (from an earlier bootstrap) is refused by the line edit: remove the link first, with `mise dot unapply ~/.profile ~/.bashrc ~/.zshrc` before pulling the change (deleting an entry leaves its link in place), or remove the links, then apply, which creates the file from the line.
+  On a host that already pulled the change, the old link is no longer tracked, so remove the leftover symlink itself (`rm ~/.profile` removes only the link, check with `readlink` first that it points into `~/.config/mise`), then run `mise bootstrap` to append the loader line.
 
 ### Migrate an existing machine
 
