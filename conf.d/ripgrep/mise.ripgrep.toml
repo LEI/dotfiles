@@ -1,9 +1,6 @@
-# Homebrew on macOS, the mise tool on every Linux, the same rg everywhere
+# The system package manager installs ripgrep, only the winget id differs
 [bootstrap.packages]
-"brew:ripgrep" = { os = "macos" }
-
-[tools]
-ripgrep = { version = "latest", os = ["linux"] }
+ripgrep = { names = { winget = "BurntSushi.ripgrep.MSVC" } }
 
 [dotfiles]
 "~/.config/ripgrep/config" = { source = "../../home/.config/ripgrep/config.tera", mode = "template" }

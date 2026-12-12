@@ -32,7 +32,7 @@
 ## Packages per system
 
 Each module picks the installer per system with native mise keys, never a template.
-- The system package manager installs system-level tools (shell, curl, git, vim), mise tools install user-space CLIs on Linux, such as `bat` and `ripgrep` (`brew:` on macOS, a mise tool with `os = ["linux"]`).
+- The system package manager installs system-level tools (shell, curl, git, vim), mise tools install user-space CLIs on Linux, such as `bat` (`brew:` on macOS, a mise tool with `os = ["linux"]`), while `ripgrep` is an unprefixed package like the others.
 - Re-evaluate the installer for each new tool: layering on an ostree host, or another manager, when it is clearly preferred.
 - An unprefixed `[bootstrap.packages]` key uses the system manager: brew on macOS, apt on Debian, Ubuntu and WSL2, dnf on Fedora Workstation.
 - A key with a manager prefix and `os`, such as `"brew:topgrade" = { os = "macos" }`, pins one system, and `names = { apt = "...", dnf = "..." }` maps a package whose name differs.
@@ -121,7 +121,7 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 ### Ostree host
 
 - List `ostree` in `env` and the modules by name rather than a set, such as `env = ["ostree", "bash", "bat", "curl", "git", "readline", "ripgrep", "sh"]`, adding `zsh` once it is layered.
-- `ostree` skips every system package, so `mise bootstrap` runs through instead of stopping on dnf, and the `bat` and `ripgrep` modules install their tools with mise as on every Linux.
+- `ostree` skips every system package, so `mise bootstrap` runs through instead of stopping on dnf, and the `bat` module installs its tool with mise as on every Linux, while `ripgrep` is skipped there.
 - Check `command -v git curl zsh vim` first: git and curl come with the image, zsh does not, so `check:zsh` fails until it is layered (see Packages per system), and vim may be only `vim-minimal`.
 - Rehearse with a Fedora container and `touch /run/ostree-booted`, the file mise detects an ostree host by.
 
