@@ -1,3 +1,7 @@
+# Fedora ships wget as wget2-wget, a package named wget only exists as a provide and reads as missing
+[bootstrap.packages]
+wget = { names = { dnf = "wget2-wget" } }
+
 [dotfiles]
 "~/.wgetrc" = "wgetrc"
 
