@@ -41,10 +41,12 @@ fail() {
 
 if [ "$(id -u)" = 0 ]; then
 	apt-get update --quiet
-	# No bat or ripgrep: their modules install them as mise tools on Linux
-	apt-get install --yes --quiet ca-certificates curl git libatomic1 vim wget zsh
+	# No bat, jq or ripgrep: bootstrap installs them, bat as a mise tool and the others with apt
+	# sudo lets bootstrap install the declared system packages as a regular user does
+	apt-get install --yes --quiet ca-certificates curl git libatomic1 sudo vim wget zsh
 	# Empty skel: test the clean path, distro default dotfiles would block symlinks
 	useradd --create-home --skel /var/empty --shell /bin/sh tester
+	echo 'tester ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/tester
 	exec su tester -c "MODULES_TEST=$modules sh /repo/test/container.sh --inner"
 fi
 
@@ -67,14 +69,12 @@ if [ "$modules" = all ]; then
 fi
 export MISE_YES=1
 
-# jq comes from mise, not from the image
-jq() {
-	mise exec jq -- jq "$@"
-}
-
 # Adopt the bundle as a real host adopts the repo: the clone becomes the global
 # config dir, ~/.config/mise, dotfiles only
 mise bootstrap --adopt /bundles/dotfiles.bundle --only dotfiles
+
+# Unprefixed packages come from apt, as on a real Debian host
+mise bootstrap packages apply
 
 # The targets of every enabled dotfiles entry, relative to the home
 targets="$(mise dot status --json | jq --raw-output '.files[].target | ltrimstr("~/")')"
@@ -106,9 +106,8 @@ curl --silent --show-error file:///etc/hostname >/dev/null || fail "curl rejects
 # Every enabled module's colocated smoke check must pass
 mise install
 mise run 'check:*' || fail "a module check failed"
-for tool in bat rg; do
-	case "$(mise which "$tool")" in "$HOME"/.local/share/mise/*) ;; *) fail "$tool is not a mise tool" ;; esac
-done
+case "$(mise which bat)" in "$HOME"/.local/share/mise/*) ;; *) fail "bat is not a mise tool" ;; esac
+case "$(command -v rg)" in /usr/bin/*) ;; *) fail "rg is not an apt package" ;; esac
 
 # The platform file conf.d/sh/mise.linux.toml reaches both interactive shells
 for shell in bash zsh; do
