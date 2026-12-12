@@ -1,0 +1,34 @@
+# Dotfiles
+
+Mise-based dotfiles in mise's native bootstrap layout: the repo root is the global mise config dir, where the base `config.toml` always loads and each `conf.d/<name>/` folder is a module (`mise.<name>.toml` is opt-in through the env list, `mise.macos.toml` and `mise.linux.toml` load per platform), and `home/` mirrors the home directory.
+
+## Quickstart
+
+[Install mise](https://mise.jdx.dev/installing-mise.html) 2026.11.1 or later first, for example on a host without it:
+
+```sh
+curl -fsSL https://mise.run | sh
+```
+
+Then adopt the `next` branch:
+
+```sh
+mise bootstrap --adopt 'LEI/dotfiles?ref=next'
+```
+
+Drop `?ref=next` once `next` becomes `main`.
+
+It clones the repo into `~/.config/mise`, installs the tools, applies the dotfiles and runs the `bootstrap` task, the module smoke checks.
+Run `mise bootstrap` again after pulling changes.
+
+The sets `workstation` and `server` are in `miserc.toml`, which selects `workstation` by default.
+For another set, such as `server`, or a list of modules such as `ostree`, add `-E <envs> --save-env`: it writes the choice to the untracked `~/.config/mise/miserc.local.toml`.
+
+It stops when `~/.config/mise` already exists and is not a checkout of the repo, or when a target such as `~/.bashrc` is a real file.
+To migrate a home that is already managed, or to start without GitHub access, see [docs/modules.md](docs/modules.md#procedures).
+
+See [docs/modules.md](docs/modules.md) for conventions and the module list, and [docs/development.md](docs/development.md) for working on the repo.
+
+## Tasks
+
+The repo tasks (`lint`, `test`) load only with `MISE_ENV=dev`, see [docs/development.md](docs/development.md).
