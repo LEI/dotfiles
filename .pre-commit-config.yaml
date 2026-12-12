@@ -1,0 +1,60 @@
+# Run by prek, hooks select shell scripts by extension or shebang
+# The shell dotfiles are not scripts: no shebang, and the file names alone would select them
+exclude: ^home/\.(bashrc|profile|zshrc)$
+repos:
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1-1
+    hooks:
+      - id: shellcheck
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.14.1-1
+    hooks:
+      - id: shfmt
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+  # Uses the gitleaks from config.dev.toml, the history scan runs in CI only
+  # with --stage manual
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks staged
+        entry: gitleaks git --pre-commit --staged --redact
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+      - id: gitleaks-history
+        name: gitleaks history
+        entry: gitleaks git --redact
+        language: system
+        pass_filenames: false
+        stages: [manual]
+  # Renders the templates of the modules that have one, a Tera error fails
+  - repo: local
+    hooks:
+      - id: templates
+        name: render templates
+        entry: scripts/lint-templates.sh
+        language: system
+        files: ^(home/\.config/.*\.tera|conf\.d/.*\.toml|config(\.[a-z0-9-]+)?\.toml)$
+        pass_filenames: false
+  # Uses the zizmor from config.dev.toml, --offline skips every network access
+  # even when a GitHub token is set, so the run is the same locally and in CI
+  # https://docs.zizmor.sh/usage/
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+        language: system
+        args:
+          - --offline
+          - --persona=auditor
+          - --min-severity=medium
+          - --no-progress
+  # Validates mise TOML against the SchemaStore catalog, miserc files have no catalog entry
+  - repo: https://github.com/tombi-toml/tombi-pre-commit
+    rev: v1.12.0
+    hooks:
+      - id: tombi-lint
+        files: ^(conf\.d/.*/mise\.[a-z0-9-]+\.toml|config(\.[a-z0-9-]+)?\.toml)$
