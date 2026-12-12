@@ -2,7 +2,7 @@
 "github:jdx/fnox" = "latest"
 
 [dotfiles]
-"~/.config/fnox/config.toml" = {}
+"~/.config/fnox/config.toml" = "config.toml"
 
 [tasks."check:fnox"]
 description = "Smoke check: fnox is installed and its config is valid, no secret is printed"

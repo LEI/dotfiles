@@ -2,7 +2,7 @@
 zsh = "latest"
 
 [dotfiles]
-"~/.zshrc" = {}
+"~/.zshrc" = "zshrc"
 
 [tasks."check:zsh"]
 description = "Smoke check: the deployed zshrc has valid syntax"

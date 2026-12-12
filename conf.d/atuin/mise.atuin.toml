@@ -6,7 +6,7 @@
 atuin = { version = "latest", os = ["linux"] }
 
 [dotfiles]
-"~/.config/atuin/config.toml" = {}
+"~/.config/atuin/config.toml" = "config.toml"
 
 [tasks."check:atuin"]
 description = "Smoke check: atuin is installed and loads its config"

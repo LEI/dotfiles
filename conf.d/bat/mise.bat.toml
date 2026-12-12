@@ -9,7 +9,7 @@ bat = { version = "latest", os = ["linux"] }
 cat = "bat"
 
 [dotfiles]
-"~/.config/bat/config" = { source = "../../home/.config/bat/config.tera", mode = "template" }
+"~/.config/bat/config" = { source = "config.tera", mode = "template" }
 
 [tasks."check:bat"]
 description = "Smoke check: bat is installed and accepts its config"

@@ -28,7 +28,6 @@ HOME="$scratch" \
 	XDG_DATA_HOME="$scratch/.local/share" \
 	XDG_STATE_HOME="$scratch/.local/state" \
 	MISE_CONFIG_DIR="$root" \
-	MISE_DOTFILES_ROOT="$root/home" \
 	MISE_ENV="$modules" \
 	MISE_TRUSTED_CONFIG_PATHS="$root" \
 	mise dot diff >/dev/null

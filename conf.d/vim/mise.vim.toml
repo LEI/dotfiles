@@ -2,7 +2,7 @@
 vim = "latest"
 
 [dotfiles]
-"~/.config/vim/vimrc" = {}
+"~/.config/vim/vimrc" = "vimrc"
 # Prepended, so an existing ~/.vimrc runs after it and wins
 "~/.vimrc/load-dotfiles-vimrc" = { line = "if filereadable(expand('~/.config/vim/vimrc')) | source ~/.config/vim/vimrc | endif", position = "prepend" }
 

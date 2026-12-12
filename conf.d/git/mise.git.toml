@@ -2,8 +2,8 @@
 git = "latest"
 
 [dotfiles]
-"~/.config/git/config" = {}
-"~/.config/git/identity.local" = { source = "../../home/.config/git/identity.local.tera", mode = "template" }
+"~/.config/git/config" = "config"
+"~/.config/git/identity.local" = { source = "identity.local.tera", mode = "template" }
 
 # Asked by bootstrap --prompt-vars, the process env var of the same name also satisfies it
 [vars.GIT_AUTHOR_NAME]

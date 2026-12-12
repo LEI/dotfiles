@@ -1,6 +1,6 @@
 # Dotfiles
 
-Mise-based dotfiles in mise's native bootstrap layout: the repo root is the global mise config dir, where the base `config.toml` always loads and each `conf.d/<name>/` folder is a module (`mise.<name>.toml` is opt-in through the env list, `mise.macos.toml` and `mise.linux.toml` load per platform), and `home/` mirrors the home directory.
+Mise-based dotfiles in mise's native bootstrap layout: the repo root is the global mise config dir, where the base `config.toml` always loads and each `conf.d/<name>/` folder is a module (`mise.<name>.toml` is opt-in through the env list, `mise.macos.toml` and `mise.linux.toml` load per platform), holding the dotfile sources it deploys.
 
 ## Quickstart
 

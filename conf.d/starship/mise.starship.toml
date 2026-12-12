@@ -7,7 +7,7 @@
 "github:starship/starship" = { version = "latest", os = ["linux"] }
 
 [dotfiles]
-"~/.config/starship.toml" = {}
+"~/.config/starship.toml" = "starship.toml"
 
 [tasks."check:starship"]
 description = "Smoke check: starship is installed and parses the linked config"

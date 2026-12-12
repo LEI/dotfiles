@@ -3,7 +3,7 @@
 ripgrep = { names = { winget = "BurntSushi.ripgrep.MSVC" } }
 
 [dotfiles]
-"~/.config/ripgrep/config" = { source = "../../home/.config/ripgrep/config.tera", mode = "template" }
+"~/.config/ripgrep/config" = { source = "config.tera", mode = "template" }
 
 [tasks."check:ripgrep"]
 description = "Smoke check: rg is installed and accepts its config"

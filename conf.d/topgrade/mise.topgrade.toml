@@ -7,7 +7,7 @@
 "aqua:topgrade-rs/topgrade" = { version = "latest", os = ["linux"] }
 
 [dotfiles]
-"~/.config/topgrade/topgrade.toml" = { source = "../../home/.config/topgrade/topgrade.toml.tera", mode = "template" }
+"~/.config/topgrade/topgrade.toml" = { source = "topgrade.toml.tera", mode = "template" }
 
 # The breaking-changes prompt makes every run exit 1 without a tty, so the check looks for the parse error instead of the exit code
 [tasks."check:topgrade"]

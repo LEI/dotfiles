@@ -14,7 +14,6 @@ setup() {
 	export PATH="$BATS_TEST_TMPDIR/bin:/usr/bin:/bin"
 	command -v rg >/dev/null && skip "rg is in the system PATH"
 	export MISE_CONFIG_DIR="$root"
-	export MISE_DOTFILES_ROOT="$root/home"
 	export MISE_TRUSTED_CONFIG_PATHS="$root"
 	export MISE_YES=1
 }

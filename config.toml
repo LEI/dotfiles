@@ -12,10 +12,6 @@ prefer_offline = true
 # Read .go-version, .node-version and .python-version files
 idiomatic_version_file_enable_tools = ["go", "node", "python"]
 
-[settings.dotfiles]
-# Sourceless entries resolve under the home mirror of the checkout
-root = "{{ mise_config_dir }}/home"
-
 [bootstrap.macos]
 # Homebrew and the /usr/bin/git shim need the Xcode Command Line Tools, installed headless when missing
 command_line_tools = true

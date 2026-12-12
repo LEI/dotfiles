@@ -1,6 +1,6 @@
 # Run by prek, hooks select shell scripts by extension or shebang
 # The shell dotfiles are not scripts: no shebang, and the file names alone would select them
-exclude: ^home/\.(bashrc|profile|zshrc)$
+exclude: ^conf\.d/(bash/bashrc|sh/profile|zsh/zshrc)$
 repos:
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1-1
@@ -37,7 +37,7 @@ repos:
         name: render templates
         entry: scripts/lint-templates.sh
         language: system
-        files: ^(home/\.config/.*\.tera|conf\.d/.*\.toml|config(\.[a-z0-9-]+)?\.toml)$
+        files: ^(conf\.d/.*\.(tera|toml)|config(\.[a-z0-9-]+)?\.toml)$
         pass_filenames: false
   # Uses the zizmor from config.dev.toml, --offline skips every network access
   # even when a GitHub token is set, so the run is the same locally and in CI

@@ -2,7 +2,7 @@
 "aqua:rossmacarthur/sheldon" = "latest"
 
 [dotfiles]
-"~/.config/sheldon/plugins.toml" = {}
+"~/.config/sheldon/plugins.toml" = "plugins.toml"
 
 [tasks."check:sheldon"]
 description = "Smoke check: sheldon is installed, the linked config parses and the plugins are locked"
