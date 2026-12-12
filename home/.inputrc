@@ -1,0 +1,13 @@
+# ~/.inputrc: GNU readline defaults for bash and other readline tools
+# A user inputrc replaces /etc/inputrc, so pull in the distro defaults first
+# A missing include file is ignored by readline
+$include /etc/inputrc
+
+# Match completions regardless of case
+set completion-ignore-case on
+
+# List all candidates on the first Tab instead of beeping and needing a second
+set show-all-if-ambiguous on
+
+# Complete a symlink to a directory with a trailing slash, as for a real one
+set mark-symlinked-directories on
