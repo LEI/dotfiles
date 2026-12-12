@@ -1,0 +1,11 @@
+# Default profile, override it in the untracked miserc.local.toml or with -E
+env = ["workstation"]
+
+# Platform envs such as macos and linux load mise.<os>.toml files automatically
+auto_env = true
+
+# Named sets of modules, select one in the untracked miserc.local.toml
+# env_sets needs mise 2026.11.1 or later, a set expands one level only
+[env_sets]
+server = ["bash", "bat", "curl", "git", "readline", "ripgrep", "sh", "vim", "wget"]
+workstation = ["bash", "bat", "curl", "git", "readline", "ripgrep", "sh", "vim", "wget", "zsh"]

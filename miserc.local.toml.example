@@ -1,0 +1,9 @@
+# Copy to ~/.config/mise/miserc.local.toml (untracked)
+# Each name selects a conf.d/<name>/mise.<name>.toml module, or a set from miserc.toml
+env = ["workstation"]
+
+# A profile is only a list of modules or sets, pick one:
+# Headless server
+# env = ["server"]
+# Single modules
+# env = ["bash", "git", "sh"]
