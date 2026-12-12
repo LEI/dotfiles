@@ -14,6 +14,10 @@
 - The fragment's env files then load per `MISE_ENV`, so the module is enabled by listing `<name>` in the `env` list like any other.
 - The link lands inside the checkout, so name it `<name>.local`: gitignore covers `/conf.d/*.local` and `/conf.d/dotfiles-tracking.toml`, the rest of `conf.d/` is tracked.
 - Each module carries a one-line `[tasks."check:<module>"]` smoke check in its own config file that reads the deployed config and fails on a bad one, so `mise run check` (the base config task that depends on `check:*`) runs the checks of the enabled modules only, and plain `mise bootstrap` ends with it through the `bootstrap` task.
+- A package that needs no config is an inline module: one `[bootstrap.packages]` line in `config.toml` tagged `env = "<name>"`, enabled by listing `<name>` in `env` or in a set.
+- An untagged entry there, such as `jq`, installs on every profile.
+- `check:env` (`scripts/check-env.sh`) fails the bootstrap when an `env` name is none of: a `conf.d/<name>` or `conf.d/<name>.local` folder, a set key, a platform name or a tag in `[bootstrap.packages]`, since mise ignores unknown env names silently.
+- It also checks the members of every set in `miserc.toml` and `miserc.local.toml`: each must be a module, as sets do not nest.
 - The check of a single-OS module (`iterm2`, `vetu`) passes without probing on the other OS, as its tool is limited by `os`.
 - A host profile is only the `env` list of modules (mise exposes it as `MISE_ENV`), set in the untracked `miserc.local.toml` (see the `.example`).
 - A module is a folder: `conf.d/<module>/mise.<module>.toml` is opt-in, it loads only when `<module>` is in `env`.

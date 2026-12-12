@@ -20,6 +20,15 @@ root = "{{ mise_config_dir }}/home"
 # Homebrew and the /usr/bin/git shim need the Xcode Command Line Tools, installed headless when missing
 command_line_tools = true
 
+[bootstrap.packages]
+# Always on, every profile
+# Inline modules: a config-less package tagged env = "<name>"
+jq = {}
+
+[tasks."check:env"]
+description = "Smoke check: every enabled env name matches a module, set or platform"
+run = '"{{mise_config_dir}}/scripts/check-env.sh" "{{mise_config_dir}}"'
+
 [tasks.check]
 description = "Run the smoke checks of the enabled modules"
 depends = ["check:*"]
