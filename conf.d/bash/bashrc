@@ -73,3 +73,6 @@ if [ -n "$fnox_timeout" ] && command -v fnox >/dev/null 2>&1 &&
   eval "$("$fnox_timeout" 3 fnox --no-color --non-interactive --config ~/.config/fnox/secrets.toml export --format shell </dev/null)"
 fi
 unset fnox_timeout
+
+# Opt-in zoxide module, after the other shell hooks, plain z with the default data dir
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"

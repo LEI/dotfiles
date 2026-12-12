@@ -1,0 +1,8 @@
+# The aqua mise tool on every OS, the Ubuntu apt package is stale
+[tools]
+"aqua:ajeetdsouza/zoxide" = "latest"
+
+[tasks."check:zoxide"]
+description = "Smoke check: zoxide is installed and prints its shell hooks"
+run = "zoxide --version >/dev/null && zoxide init bash >/dev/null && zoxide init zsh >/dev/null"
+run_windows = []

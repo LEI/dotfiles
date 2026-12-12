@@ -87,6 +87,9 @@ fi
 # Opt-in direnv module, for repos that ship an .envrc
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 
+# Opt-in zoxide module, after compinit, plain z with the default data dir
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
+
 # Opt-in starship module, the prompt, after the other shell hooks
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
