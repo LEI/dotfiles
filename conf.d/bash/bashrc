@@ -1,4 +1,4 @@
-# ~/.bashrc
+# ~/.config/bash/bashrc, loaded by a line appended to ~/.bashrc
 
 if [ -f ~/.profile ]; then
   . ~/.profile
@@ -72,9 +72,3 @@ if [ -n "$fnox_timeout" ] && command -v fnox >/dev/null 2>&1 &&
   eval "$("$fnox_timeout" 3 fnox --no-color --non-interactive --config ~/.config/fnox/secrets.toml export --format shell </dev/null)"
 fi
 unset fnox_timeout
-
-# Untracked per-host overrides
-if [ -f "$HOME/.bashrc.local" ]; then
-  # shellcheck source=/dev/null
-  . "$HOME/.bashrc.local"
-fi

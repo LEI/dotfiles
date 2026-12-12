@@ -2,9 +2,15 @@
 zsh = { version = "latest", os = "unix" }
 
 [dotfiles]
-"~/.zshrc" = { source = "zshrc", variants = [{ os = "unix" }] }
+"~/.config/zsh/zshrc" = { source = "zshrc", variants = [{ os = "unix" }] }
+
+# Appended, so it runs after the distro defaults and installer appends keep winning
+# A line edit takes no variants, so it is not limited to unix
+[dotfiles."~/.zshrc/load-dotfiles-zshrc"]
+line = '[ -f "$HOME/.config/zsh/zshrc" ] && . "$HOME/.config/zsh/zshrc"'
+position = "append"
 
 [tasks."check:zsh"]
-description = "Smoke check: the deployed zshrc has valid syntax"
-run = 'zsh -n "$HOME/.zshrc"'
+description = "Smoke check: the deployed zshrc and its loader line have valid syntax"
+run = 'zsh -n "$HOME/.config/zsh/zshrc" && grep --fixed-strings --quiet ".config/zsh/zshrc" "$HOME/.zshrc"'
 run_windows = []

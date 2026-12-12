@@ -2,7 +2,7 @@
 
 - The repo root is the mise config dir: `mise bootstrap --adopt 'LEI/dotfiles?ref=next'` clones it to `~/.config/mise`.
 - One module per tool: a folder `conf.d/<tool>/` holding `mise.<tool>.toml` and the dotfile sources it deploys, even with a single file, no mirror tree of the home directory.
-- Linked sources are named after the target without its leading dot (`bashrc`, `curlrc`, `config.toml`), and the `[dotfiles]` entry is the string shorthand for a source, such as `"~/.bashrc" = "bashrc"`.
+- Linked sources are named after the target without its leading dot (`bashrc`, `curlrc`, `config.toml`), and the `[dotfiles]` entry is the string shorthand for a source, such as `"~/.config/bash/bashrc" = "bashrc"`.
 - Templates keep the `.tera` extension and the `{ source = "config.tera", mode = "template" }` form, so a plain name is linked and a `.tera` name is rendered, and a wrong entry fails with "source does not exist" instead of deploying raw template text.
 - Sources are relative to the module folder, never `../../` paths, and are never named `mise.toml` or `mise.*.toml`, which mise loads as config.
 - A one-line task stays inline in its TOML, a task with logic becomes a script linted by shellcheck and shfmt, `scripts/<task>.sh` for a repo task.
@@ -10,7 +10,8 @@
 - The module file is `mise.<module>.toml`, never `mise.toml`: mise loads `conf.d/<module>/mise.<module>.toml` only under that env name, while a `mise.toml` loads on every host and defeats the opt-in, a bats test guards it.
 - Private tools, such as a repo cloned over ssh, never go in a tracked file: put them in an untracked `mise.<module>.local.toml` in the module folder, which mise loads for the same env name and lets override it, on the machines with access only.
 - `*.local.toml` is gitignored.
-- `~/.zshrc.local` and `~/.bashrc.local` are untracked per-host rc files, sourced at the end of `.zshrc` and `.bashrc` when present.
+- `bash` and `zsh` link their rc to `~/.config/bash/bashrc` and `~/.config/zsh/zshrc`, and append one guarded loader line to the real `~/.bashrc` and `~/.zshrc` (a `line` edit, appended so our settings override the distro defaults and later installer appends still win).
+- The real host rc file is the per-host overlay: there is no `.local` rc, and mise never links over it.
 - An external module repo, one kept outside the dotfiles, is cloned and linked from an untracked `conf.d/<name>/mise.<name>.local.toml`: a `[bootstrap.repos]` entry such as `"~/src/<name>" = { url = "<git url>" }` clones it, and a `[dotfiles]` entry such as `"~/.config/mise/conf.d/<name>" = { source = "~/src/<name>/module" }` links its module folder (a directory symlink) as a conf.d fragment.
 - The fragment's env files then load per `MISE_ENV`, so the module is enabled by listing `<name>` in the `env` list like any other.
 - The link lands inside the checkout, so name it `<name>.local`: gitignore covers `/conf.d/*.local` and `/conf.d/dotfiles-tracking.toml`, the rest of `conf.d/` is tracked.
@@ -25,6 +26,7 @@
 - A platform file loads only on its platform, so it carries no `uname` guard and no `os` key.
 - Windows: the repo is meant to skip cleanly there, untested on a real Windows host.
   POSIX-only dotfiles (`bashrc`, `profile`, `inputrc`, `zshrc`) use `variants = [{ os = "unix" }]`, and `[bootstrap.files]` entries use `os = "unix"`.
+  A `line` edit takes no `variants` (mise warns and ignores the entry), so the bash and zsh loader lines are not limited to unix, and their guard makes them inert without the linked file.
   A `check:<module>` task with a POSIX `run` sets `run_windows`: a real version check where the tool is installed on Windows (`rg --version`), else `run_windows = []`, which makes mise skip the task.
 - A host profile is only the `env` list of modules (mise exposes it as `MISE_ENV`), set in the untracked `miserc.local.toml` (see the `.example`).
 - A module is a folder: `conf.d/<module>/mise.<module>.toml` is opt-in, it loads only when `<module>` is in `env`.
@@ -100,7 +102,8 @@ Verified in containers on 2026-12-11 with mise 2026.12.6.
 - Run `mise dot untrack` once the new files are kept.
 - Without tracking, template entries overwrite an unrecorded file silently and symlink entries refuse.
 - `track` writes `conf.d/dotfiles-tracking.toml` into the repo, it is gitignored.
-- A distro default `~/.bashrc` is such a file, and so is `~/.zshrc` once zsh is installed: track only the ones that exist, such as `mise dot track ~/.bashrc` on Fedora, then apply with `--force`, and `mise dot undo --yes` restores them.
+- A distro default `~/.bashrc` or `~/.zshrc` is not such a file: the loader line is appended to it in place, so it needs no tracking and no `--force`.
+- A `~/.bashrc` or `~/.zshrc` that is a symlink into the repo (from an earlier bootstrap) is refused by the line edit: remove the link first, with `mise dot unapply ~/.bashrc ~/.zshrc` before pulling the change (deleting an entry leaves its link in place), or `trash` the links, then apply, which creates the file from the line.
 
 ### Migrate an existing machine
 
@@ -113,7 +116,7 @@ For a host whose home is already managed, by hand or by another dotfiles tool.
 - Emails are never global (`useConfigOnly` makes git refuse to commit without one): write them by hand in the untracked per-directory files `~/.config/git/identity.github` and `~/.config/git/identity.work`, such as `[user]` with `email = you@example.com`, plus any signing setup.
 - Apply overwrites a hand-edited `identity.local`, keep manual identity in those per-directory files.
 - Start with the modules that only create files (`bat`, `curl`, `readline`, `ripgrep`, `wget`), then the ones that replace a file (`bash`, `git`, `sh`, `vim`, `zsh`).
-- Before any `--force-dotfiles`: `mise dot track` every real file it would replace, such as `~/.bashrc` (and `~/.zshrc` if it exists), check `mise dot apply --dry-run --force`, and keep `mise dot undo --dry-run` as the list of what is restorable.
+- Before any `--force-dotfiles`: `mise dot track` every real file it would replace, such as `~/.profile`, check `mise dot apply --dry-run --force`, and keep `mise dot undo --dry-run` as the list of what is restorable.
 - Then `mise bootstrap --force-dotfiles` applies the dotfiles and runs the module smoke checks.
 - `--force` on an untracked file replaces it with no backup.
 - Never `mise bootstrap packages prune` or `mise dot apply --prune`.

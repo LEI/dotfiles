@@ -27,7 +27,8 @@ The sets `workstation` and `server` are in `miserc.toml`, which selects `worksta
 For another set, such as `server`, or a list of modules, add `-E <envs> --save-env`: it writes the choice to the untracked `~/.config/mise/miserc.local.toml`.
 Host traits such as `ostree` are detected on each run and added to every set, see [docs/modules.md](docs/modules.md#modules).
 
-It stops when `~/.config/mise` already exists and is not a checkout of the repo, or when a target such as `~/.bashrc` is a real file.
+It stops when `~/.config/mise` already exists and is not a checkout of the repo, or when a target such as `~/.profile` is a real file.
+The `~/.bashrc` and `~/.zshrc` files are never replaced: a loader line is appended to them.
 To migrate a home that is already managed, or to start without GitHub access, see [docs/modules.md](docs/modules.md#procedures).
 
 See [docs/modules.md](docs/modules.md) for conventions and the module list, and [docs/development.md](docs/development.md) for working on the repo.

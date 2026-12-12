@@ -1,7 +1,13 @@
 [dotfiles]
-"~/.bashrc" = { source = "bashrc", variants = [{ os = "unix" }] }
+"~/.config/bash/bashrc" = { source = "bashrc", variants = [{ os = "unix" }] }
+
+# Appended, so it runs after the distro defaults and installer appends keep winning
+# A line edit takes no variants, so it is not limited to unix
+[dotfiles."~/.bashrc/load-dotfiles-bashrc"]
+line = '[ -f "$HOME/.config/bash/bashrc" ] && . "$HOME/.config/bash/bashrc"'
+position = "append"
 
 [tasks."check:bash"]
-description = "Smoke check: the deployed bashrc has valid syntax"
-run = 'bash -n "$HOME/.bashrc"'
+description = "Smoke check: the deployed bashrc and its loader line have valid syntax"
+run = 'bash -n "$HOME/.config/bash/bashrc" && grep --fixed-strings --quiet ".config/bash/bashrc" "$HOME/.bashrc"'
 run_windows = []
