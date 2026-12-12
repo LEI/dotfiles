@@ -1,0 +1,6 @@
+[dotfiles]
+"~/.bashrc" = {}
+
+[tasks."check:bash"]
+description = "Smoke check: the deployed bashrc has valid syntax"
+run = 'bash -n "$HOME/.bashrc"'

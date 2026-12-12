@@ -1,0 +1,17 @@
+# ~/.bashrc
+
+[ -f ~/.profile ] && . ~/.profile
+
+case $- in
+*i*) ;;
+*) return ;;
+esac
+
+# Fedora bash leaves its system bashrc to the user one, Debian builds it in
+[ -f /etc/bashrc ] && . /etc/bashrc
+
+HISTCONTROL=ignoreboth
+HISTSIZE=10000
+shopt -s histappend
+
+command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
