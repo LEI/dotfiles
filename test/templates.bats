@@ -1,27 +1,25 @@
 #!/usr/bin/env bats
 # Templates that probe an installed tool must render before the tool exists,
 # since a first bootstrap applies the dotfiles before it installs the tools
-# Runs against a scratch HOME and a PATH without rg
-
-load helper
+# Runs scripts/render-templates.sh against a scratch home and a PATH without rg
 
 setup() {
 	root="$BATS_TEST_DIRNAME/.."
-	isolate_home
+	render="$root/scripts/render-templates.sh"
+	scratch_home="$BATS_TEST_TMPDIR/home"
 	mkdir -p "$BATS_TEST_TMPDIR/bin"
 	ln -s "$(command -v mise)" "$BATS_TEST_TMPDIR/bin/mise"
 	# mise is linked alone, so a mise shim or a package manager dir cannot bring rg back
 	export PATH="$BATS_TEST_TMPDIR/bin:/usr/bin:/bin"
-	command -v rg >/dev/null && skip "rg is in the system PATH"
-	export MISE_CONFIG_DIR="$root"
-	export MISE_TRUSTED_CONFIG_PATHS="$root"
-	export MISE_YES=1
+	if command -v rg >/dev/null; then
+		skip "rg is in the system PATH"
+	fi
 }
 
 @test "ripgrep config renders without rg and drops only the version-gated option" {
-	MISE_ENV=ripgrep run mise dot apply
+	MISE_ENV=ripgrep run "$render" --home "$scratch_home" apply
 	[ "$status" -eq 0 ]
-	config="$HOME/.config/ripgrep/config"
+	config="$scratch_home/.config/ripgrep/config"
 	[ -f "$config" ]
 	run grep --count -- '--hyperlink-format' "$config"
 	[ "$output" = 0 ]
@@ -64,18 +62,20 @@ setup() {
 }
 
 @test "dotfile records land in the scratch state, never the real one" {
-	MISE_ENV=ripgrep run mise dot apply
+	MISE_ENV=ripgrep run "$render" --home "$scratch_home" apply
 	[ "$status" -eq 0 ]
-	compgen -G "$BATS_TEST_TMPDIR/state/mise/dotfiles/targets/*" >/dev/null
+	compgen -G "$scratch_home/.local/state/mise/dotfiles/targets/*" >/dev/null
 }
 
 # The host traits of miserc.toml are detected through Tera on every run
 @test "miserc traits expand into the resolved env list" {
-	run env -u MISE_ENV -u CI mise run --dry-run check:env
+	# Dry run from an empty dir, with the checkout as the config dir
+	cd "$BATS_TEST_TMPDIR"
+	run env -u MISE_ENV -u CI HOME="$scratch_home" MISE_CONFIG_DIR="$root" mise run --dry-run check:env
 	[ "$status" -eq 0 ]
 	run grep --extended-regexp --quiet ' ci($|[^[:alnum:]_-])' <<<"$output"
 	[ "$status" -ne 0 ]
-	run env -u MISE_ENV CI=true mise run --dry-run check:env
+	run env -u MISE_ENV CI=true HOME="$scratch_home" MISE_CONFIG_DIR="$root" mise run --dry-run check:env
 	[ "$status" -eq 0 ]
 	grep --extended-regexp --quiet ' ci($|[^[:alnum:]_-])' <<<"$output"
 }
@@ -87,7 +87,8 @@ setup() {
 	mkdir -p "$scratch"
 	: >"$scratch/config.toml"
 	printf 'env = ["x"{{ undefined_name }}]\n' >"$scratch/miserc.toml"
-	MISE_CONFIG_DIR="$scratch" run mise env
+	cd "$BATS_TEST_TMPDIR"
+	HOME="$scratch_home" MISE_CONFIG_DIR="$scratch" run mise env
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Invalid TOML"* ]]
 }

@@ -19,7 +19,9 @@ dir = "{{cwd}}"
 
 [tasks."lint:templates"]
 description = "Render every dotfile template against a scratch home"
-run = '"{{mise_config_dir}}/scripts/lint-templates.sh"'
+# The script honours MISE_ENV, which is dev here, so unset it to render the modules
+# Stdout is the dry-run diff, only a render error on stderr fails
+run = 'env -u MISE_ENV "{{mise_config_dir}}/scripts/render-templates.sh" diff >/dev/null'
 
 [tasks.bench]
 description = "Time shell startup and mise activate, --baseline compares with an empty home"
