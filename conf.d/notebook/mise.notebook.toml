@@ -4,9 +4,9 @@
 uv = "latest"
 
 [tasks."check:notebook"]
-description = "Smoke check: euporie is installed and its environment has a kernel"
-# The uv tool environment sits in a folder named after the package, in the install dir
+description = "Smoke check: euporie is installed and its environment has ipykernel"
+# The environment layout depends on the install mode, so look for the package in the install dir
 run = '''
 euporie-notebook --version
-"$(mise where pypi:euporie)/euporie/bin/python" -c "import ipykernel"
+find "$(mise where pypi:euporie)" -type d -name ipykernel -path '*/site-packages/*' -print -quit | grep -q .
 '''
