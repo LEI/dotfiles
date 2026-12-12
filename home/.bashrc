@@ -15,3 +15,6 @@ HISTSIZE=-1
 shopt -s histappend
 
 command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
+
+# Opt-in direnv module, for repos that ship an .envrc
+command -v direnv >/dev/null 2>&1 && eval "$(direnv hook bash)"
