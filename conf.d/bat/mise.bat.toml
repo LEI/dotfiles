@@ -5,6 +5,9 @@
 [tools]
 bat = { version = "latest", os = ["linux"] }
 
+[shell_alias]
+cat = "bat"
+
 [dotfiles]
 "~/.config/bat/config" = { source = "../../home/.config/bat/config.tera", mode = "template" }
 

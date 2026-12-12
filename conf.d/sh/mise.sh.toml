@@ -9,6 +9,18 @@ LESSSECURE_ALLOW = "edit,examine,glob,osc8,pipe,shell,stop,tags"
 LESSHISTFILE = "{{env.HOME}}/.local/state/lesshst"
 MANPAGER = "less -X"
 
+[shell_alias]
+# Confirm before overwriting
+cp = "cp -i"
+# Print sizes in powers of 1024
+df = "df -h"
+# Color matches
+grep = "grep --color=auto"
+# List all files with human-readable sizes and long format
+la = "ls -ahl"
+# Print each PATH entry on a separate line
+path = 'echo "$PATH" | tr ":" "\n"'
+
 [tasks."check:sh"]
 description = "Smoke check: the deployed profile has valid syntax"
 run = 'sh -n "$HOME/.profile"'
