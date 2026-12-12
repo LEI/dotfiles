@@ -154,7 +154,7 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - `python`: python (with `pynvim` as postinstall) and uv, CLIs are `pypi:` entries in the module of their purpose.
 - Each `pypi:` module also declares `uv = "latest"`, which the pypi backend installs with, so it works without `python`; keep the same version as `python`, since the last loaded entry wins.
 - `pipx:` is the older name of the `pypi:` backend.
-- `check-jsonschema`, `lizard`, `recoverpy`: one `pypi:` tool each.
+- `check-jsonschema`, `lizard`: one `pypi:` tool each.
 - `postgres`: `pg_activity` with the `psycopg` extra.
 - `opentofu`: `tofuref`.
 - `jupyter`: `euporie`.
@@ -162,7 +162,7 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - `usage`, `goss`: one tool each.
 - `secrets`: `bitwarden-secrets-manager`.
 - `iterm2`: `it2` on macOS.
-- `systemctl-tui`: Linux only, loaded automatically on Linux through `mise.linux.toml`.
+- `system`: host-level tools, loaded automatically on Linux through `mise.linux.toml`: `systemctl-tui` and `recoverpy` (Linux only per its README, it reads raw block devices and needs sudo), checked by `check:system`.
 - `vetu`: Linux only.
 - `macos`: user defaults declared in `[bootstrap.settings.macos]`, loaded automatically on macOS through `mise.macos.toml`, with a first batch of Dock, Finder, keyboard and typing settings.
   mise applies them natively with `mise bootstrap macos defaults apply` and writes only what differs, but records no prior value, and `unapply` and removing a declaration leave the preference as is.

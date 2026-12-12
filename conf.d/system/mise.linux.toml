@@ -1,0 +1,11 @@
+# Host-level tools, loaded on Linux only by auto_env through the mise.linux.toml name
+# recoverpy lists Linux as its only requirement and reads raw block devices, run it with sudo
+[tools]
+"aqua:rgwood/systemctl-tui" = "latest"
+"pypi:recoverpy" = "latest"
+# The pypi backend installs with uv, keep the version of the python module
+uv = "latest"
+
+[tasks."check:system"]
+description = "Smoke check: the host-level tools are installed"
+run = "systemctl-tui --version && command -v recoverpy"
