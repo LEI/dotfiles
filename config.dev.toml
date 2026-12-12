@@ -17,6 +17,13 @@ description = "Run the bats tests against stubs and a scratch home"
 run = "bats test"
 dir = "{{cwd}}"
 
+# Applies the repo in a container, so it is not part of the test aggregate
+# The flags come from the #USAGE headers of the script, a file = task ignores its #MISE header
+[tasks."test:container"]
+description = "Apply the repo in a throwaway container as a non-root user"
+alias = "test:ct"
+file = "{{mise_config_dir}}/test/container.sh"
+
 [tasks."lint:templates"]
 description = "Render every dotfile template against a scratch home"
 # The script honours MISE_ENV, which is dev here, so unset it to render the modules

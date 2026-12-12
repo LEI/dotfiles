@@ -1,43 +1,86 @@
 #!/bin/sh
+#MISE description="Apply the repo in a throwaway container as a non-root user"
+#USAGE flag "-e --engine <engine>" env="CONTAINER_ENGINE" default="docker" help="Container engine" {
+#USAGE   choices "docker" "podman"
+#USAGE }
+#USAGE flag "--all-modules" env="ALL_MODULES" help="Enable every opt-in module except ostree and secrets, needs network"
+#USAGE arg "[image]" default="docker.io/library/debian:stable-slim" help="Container image"
 # Apply the repo in a throwaway container as a non-root user
-# Usage: test/container.sh [image]
-# Env: CONTAINER_ENGINE (default docker, podman works too)
-# MODULES_TEST=all enables every opt-in module except ostree, dev and secrets, needs network
+# Usage: test/container.sh [-e|--engine docker|podman] [--all-modules] [image]
+# Env: CONTAINER_ENGINE (default docker), ALL_MODULES (true or 1 enables every opt-in module)
+# Runs as plain sh or as a mise task, the flags then come from the #USAGE headers
+# Stdout carries only the final OK, everything else goes to stderr
+# Exit codes: 0 success, 1 a test failed, 2 a usage error
 # Platform modules (mise.linux.toml) load automatically through auto_env, macOS ones never
 set -eu
-modules="${MODULES_TEST:-0}"
-
-if [ "${1:-}" = "--inner" ]; then
-	shift
-	mode=inner
-else
-	mode=outer
-fi
-
-if [ "$mode" = outer ]; then
-	engine="${CONTAINER_ENGINE:-docker}"
-	image="${1:-docker.io/library/debian:stable-slim}"
-	repo="$(cd "$(dirname "$0")/.." && pwd)"
-	# The committed HEAD travels as a bundle, a worktree checkout has no usable .git in the container
-	bundles="$(mktemp -d)"
-	trap 'rm -rf "$bundles"' EXIT
-	branch="$(git -C "$repo" branch --show-current)"
-	git -C "$repo" bundle create "$bundles/dotfiles.bundle" HEAD ${branch:+"$branch"}
-	# Only the container is removed, images and volumes are never touched
-	"$engine" run --rm \
-		--volume "$repo:/repo:ro" \
-		--volume "$bundles:/bundles:ro" \
-		--env MODULES_TEST="$modules" \
-		--user root \
-		"$image" \
-		sh /repo/test/container.sh --inner
-	exit
-fi
 
 fail() {
 	echo "FAIL: $*" >&2
 	exit 1
 }
+
+usage() {
+	echo "Usage: ${0##*/} [-e|--engine docker|podman] [--all-modules] [image]" >&2
+	exit 2
+}
+
+if [ "${1:-}" = "--inner" ]; then
+	mode=inner
+	all_modules="${ALL_MODULES:-false}"
+else
+	mode=outer
+	engine="${usage_engine:-${CONTAINER_ENGINE:-docker}}"
+	all_modules="${usage_all_modules:-${ALL_MODULES:-false}}"
+	image="${usage_image:-}"
+	given=""
+	while [ "$#" -gt 0 ]; do
+		case "$1" in
+		-e | --engine)
+			[ "$#" -ge 2 ] || usage
+			engine="$2"
+			shift 2
+			;;
+		--all-modules)
+			all_modules=true
+			shift
+			;;
+		-*) usage ;;
+		*)
+			[ -z "$given" ] || usage
+			given=1
+			image="$1"
+			shift
+			;;
+		esac
+	done
+	image="${image:-docker.io/library/debian:stable-slim}"
+	case "$engine" in docker | podman) ;; *) usage ;; esac
+	case "$all_modules" in true | 1) all_modules=true ;; *) all_modules=false ;; esac
+fi
+
+if [ "$mode" = outer ]; then
+	command -v "$engine" >/dev/null 2>&1 || usage
+	repo="$(cd "$(dirname "$0")/.." && pwd)"
+	# The committed HEAD travels as a bundle, a worktree checkout has no usable .git in the container
+	bundles="$(mktemp -d)"
+	trap 'rm -rf "$bundles"' EXIT
+	branch="$(git -C "$repo" branch --show-current)"
+	echo "bundling HEAD" >&2
+	git -C "$repo" bundle create "$bundles/dotfiles.bundle" HEAD ${branch:+"$branch"} >&2 ||
+		fail "git bundle"
+	echo "running $image with $engine" >&2
+	# Only the container is removed, images and volumes are never touched
+	# No tty and no stdin, the engine output goes to stderr
+	"$engine" run --rm \
+		--volume "$repo:/repo:ro" \
+		--volume "$bundles:/bundles:ro" \
+		--env ALL_MODULES="$all_modules" \
+		--user root \
+		"$image" \
+		sh /repo/test/container.sh --inner </dev/null >&2 || fail "container run in $image"
+	echo "OK"
+	exit
+fi
 
 if [ "$(id -u)" = 0 ]; then
 	apt-get update --quiet
@@ -47,7 +90,7 @@ if [ "$(id -u)" = 0 ]; then
 	# Empty skel: test the clean path, distro default dotfiles would block symlinks
 	useradd --create-home --skel /var/empty --shell /bin/sh tester
 	echo 'tester ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/tester
-	exec su tester -c "MODULES_TEST=$modules sh /repo/test/container.sh --inner"
+	exec su tester -c "ALL_MODULES=$all_modules sh /repo/test/container.sh --inner"
 fi
 
 export HOME="${HOME:-/home/tester}"
@@ -58,7 +101,7 @@ curl --fail --silent --show-error --location https://mise.run | sh
 
 # Modules come from the env list, a set from miserc.toml expands in it
 export MISE_ENV=workstation,go,node,python,vim
-if [ "$modules" = all ]; then
+if [ "$all_modules" = true ]; then
 	MISE_ENV=
 	for f in /repo/conf.d/*/mise.*.toml; do
 		name="${f##*/mise.}"
@@ -126,4 +169,5 @@ mise bootstrap unapply sh bash zsh --dry-run
 # Dry run must leave links in place
 [ -L "$HOME/.profile" ] || fail "dry-run unapply removed .profile"
 
-echo "OK"
+# The outer run prints the final OK on stdout
+echo "inner checks passed" >&2

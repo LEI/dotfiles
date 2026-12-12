@@ -31,8 +31,13 @@ The layout and the module conventions are in [modules.md](modules.md), setup and
 
 ## Applies
 
-- During development, applies run only in containers with `test/container.sh`, never on the host.
-- `test/container.sh` ends its apply with `mise run 'check:*'`, the module smoke checks (see [testing policy](modules.md#testing-policy)), and fails on any failing check.
+- During development, applies run only in containers, never on the host: `sh test/container.sh` or `mise run test:container` (alias `test:ct`), which is not part of `mise run test`.
+- Task names are `verb:object` (`lint`, `lint:templates`, `test`, `test:bats`, `test:container`, `bench`), and `check:<module>` is reserved for the module smoke checks.
+- Options are `-e|--engine docker|podman` (env `CONTAINER_ENGINE`, default docker), `--all-modules` (env `ALL_MODULES`, true or 1) to enable every opt-in module except `ostree` and `secrets`, which needs network, and an optional image argument.
+- The script is env-first and plain sh, mise only adds `--help` and the flags through its `#USAGE` header, which `file =` tasks do read, unlike `#MISE`.
+- Stdout carries only the final `OK`, progress, `FAIL` lines and engine output go to stderr, and the exit code is 0 on success, 1 on a failed test, 2 on a usage error; the engine runs with no tty and no stdin.
+- `mise tasks validate` reports a `file =` task whose path uses `{{mise_config_dir}}` as missing, although it runs (checked on mise 2026.12.2).
+- The run ends its apply with `mise run 'check:*'`, the module smoke checks (see [testing policy](modules.md#testing-policy)), and fails on any failing check.
 
 ## History
 
