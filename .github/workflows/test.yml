@@ -1,0 +1,47 @@
+---
+name: test
+
+"on":
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mise:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      # The repo root is the global mise config dir
+      MISE_CONFIG_DIR: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          # Full history for the gitleaks history scan
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          mise_env: dev
+      - run: mise run lint
+      - run: mise exec -- prek run --stage manual --all-files gitleaks-history
+      - run: mise run test
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: test/container.sh
