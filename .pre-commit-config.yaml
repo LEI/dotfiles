@@ -52,9 +52,11 @@ repos:
           - --persona=auditor
           - --min-severity=medium
           - --no-progress
-  # Validates mise TOML against the SchemaStore catalog, miserc files have no catalog entry
+  # Formats and validates mise TOML against the SchemaStore catalog, miserc files have no catalog entry
   - repo: https://github.com/tombi-toml/tombi-pre-commit
     rev: v1.12.0
     hooks:
+      - id: tombi-format
+        files: ^(conf\.d/.*/mise\.[a-z0-9-]+\.toml|config(\.[a-z0-9-]+)?\.toml)$
       - id: tombi-lint
         files: ^(conf\.d/.*/mise\.[a-z0-9-]+\.toml|config(\.[a-z0-9-]+)?\.toml)$
