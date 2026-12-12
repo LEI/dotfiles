@@ -23,9 +23,11 @@ description = "Render every dotfile template against a scratch home"
 # Stdout is the dry-run diff, only a render error on stderr fails
 run = 'env -u MISE_ENV "{{mise_config_dir}}/scripts/render-templates.sh" diff >/dev/null'
 
+# The --baseline flag comes from the #USAGE header of the script, but a file = task ignores its
+# #MISE header, so the description is repeated here
 [tasks.bench]
-description = "Time shell startup and mise activate, --baseline compares with an empty home"
-run = '"{{mise_config_dir}}/scripts/bench.sh"'
+description = "Time shell startup and mise activate with hyperfine"
+file = "{{mise_config_dir}}/scripts/bench.sh"
 
 [tasks.lint]
 description = "Lint with prek: shell scripts, secrets, templates and mise TOML"

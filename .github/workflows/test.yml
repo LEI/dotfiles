@@ -36,6 +36,9 @@ jobs:
       - run: mise run lint
       - run: mise exec -- prek run --stage manual --all-files gitleaks-history
       - run: mise run test
+      # Records the startup time in the log only, no threshold and no failure
+      - run: mise run bench
+        continue-on-error: true
 
   container:
     runs-on: ubuntu-latest

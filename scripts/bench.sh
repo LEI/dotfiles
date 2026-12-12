@@ -1,10 +1,12 @@
 #!/bin/sh
-# Time shell startup and `mise activate` with hyperfine, --baseline adds an empty home
+#MISE description="Time shell startup and mise activate with hyperfine"
+#USAGE flag "--baseline" help="Add an empty scratch home to the same table"
+# Time shell startup and `mise activate` with hyperfine, runs as plain sh without the flag
 set -eu
 
 out="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/bench"
 homes="$HOME"
-if [ "${1:-}" = "--baseline" ]; then
+if [ "${usage_baseline:-false}" = "true" ]; then
 	scratch="$(mktemp -d)"
 	trap 'rm -rf "$scratch"' EXIT
 	# An absent .zshrc starts the zsh new user wizard, which exits non-zero

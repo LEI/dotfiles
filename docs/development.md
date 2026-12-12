@@ -25,7 +25,9 @@ The layout and the module conventions are in [modules.md](modules.md), setup and
 ## Bench
 
 - `mise run bench` times interactive startup of sh, bash and zsh and `mise activate` against the current home with hyperfine, and exports the JSON to `$XDG_STATE_HOME/dotfiles/bench/`.
-- `mise run bench -- --baseline` adds an empty scratch home to the same table, to compare the modules against none; the real home is only read.
+- `mise run bench --baseline` adds an empty scratch home to the same table, to compare the modules against none; the real home is only read.
+- `scripts/bench.sh` is a file task: its `#USAGE` header declares the flag, and it still runs as plain `sh scripts/bench.sh` without it.
+- CI runs `mise run bench` after the tests only to record the startup time, with no threshold and `continue-on-error`; a ceiling needs the variance measured on CI first.
 
 ## Applies
 
