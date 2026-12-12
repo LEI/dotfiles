@@ -1,0 +1,6 @@
+[tools]
+"github:openai/vetu" = { version = "latest", os = ["linux"] }
+
+[tasks."check:vetu"]
+description = "Smoke check: vetu is installed on Linux"
+run = '[ "$(uname -s)" != Linux ] || vetu --version'

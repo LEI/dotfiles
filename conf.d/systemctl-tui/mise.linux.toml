@@ -1,0 +1,7 @@
+# systemctl-tui, loaded on Linux only by auto_env through the mise.linux.toml name
+[tools]
+"aqua:rgwood/systemctl-tui" = "latest"
+
+[tasks."check:systemctl-tui"]
+description = "Smoke check: systemctl-tui is installed"
+run = 'systemctl-tui --version'

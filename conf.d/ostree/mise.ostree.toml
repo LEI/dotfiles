@@ -1,0 +1,12 @@
+# Fedora Atomic and other ostree hosts (Silverblue, Kinoite, Bazzite, bootc images)
+# Opt-in per host in miserc.local.toml or with -E, since mise cannot detect ostree
+# On an ostree host mise stops on dnf packages unless it layers them with rpm-ostree,
+# so unprefixed packages may use no manager here: mise warns and skips them
+# No tool lives here: mise cannot scope a tool to two envs at once, so each
+# module installs its user-space CLIs as mise tools on every Linux
+[settings.system_packages]
+prefer = []
+
+[tasks."check:ostree"]
+description = "Smoke check: this is an ostree host"
+run = 'test -e /run/ostree-booted'
