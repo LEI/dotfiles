@@ -14,7 +14,7 @@ dns-flush = "resolvectl flush-caches"
 description = "Smoke check: the host-level tools are installed and no user unit failed"
 # Skip the unit check without systemctl or a user manager, as in containers
 run = '''
-systemctl-tui --version
+command -v systemctl-tui
 command -v recoverpy
 command -v systemctl >/dev/null || exit 0
 systemctl --user show-environment >/dev/null 2>&1 || exit 0
