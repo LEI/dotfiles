@@ -1,0 +1,20 @@
+# Copy to ~/.config/mise/config.local.toml (untracked)
+# Machine overlay for private repos, nothing here is shared
+
+# The first bootstrap clones the repos and links the entries below
+# The second run loads a linked module, since conf.d loads at startup
+# A failed clone with optional = true warns and the run continues
+
+[bootstrap.repos]
+# https suits a host with a forge CLI token
+"~/src/<host>/<owner>/<module>" = { url = "https://<host>/<owner>/<module>.git", optional = true }
+# ssh suits a host with a key, use it instead of the https line above
+# "~/src/<host>/<owner>/<module>" = { url = "git@<host>:<owner>/<module>.git", optional = true }
+# A notes vault or any other checkout
+"~/src/<host>/<owner>/<vault>" = { url = "https://<host>/<owner>/<vault>.git", optional = true }
+
+[dotfiles]
+# External mise module: link its folder as a conf.d fragment, then list <module> in env in miserc.local.toml
+"~/.config/mise/conf.d/<module>.local" = { source = "~/src/<host>/<owner>/<module>/<module folder>" }
+# Checkout wanted at a short path
+"~/<dir>/<name>" = { source = "~/src/<host>/<owner>/<vault>" }

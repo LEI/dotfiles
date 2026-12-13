@@ -12,8 +12,8 @@
 - `*.local.toml` is gitignored.
 - `sh`, `bash` and `zsh` link their file to `~/.config/sh/profile`, `~/.config/bash/bashrc` and `~/.config/zsh/zshrc`, and append one guarded loader line to the real `~/.profile`, `~/.bashrc` and `~/.zshrc` (a `line` edit, appended so our settings override the distro defaults and later installer appends still win).
 - The real host rc file is the per-host overlay: there is no `.local` rc, and mise never links over it.
-- An external module repo, one kept outside the dotfiles, is cloned and linked from an untracked `conf.d/<name>/mise.<name>.local.toml`: a `[bootstrap.repos]` entry such as `"~/src/<host>/<owner>/<name>" = { url = "git@<host>:<owner>/<name>.git", optional = true }` clones it (with `optional = true` a failed clone warns and the run continues, see the mise docs for `bootstrap` repos), and a `[dotfiles]` entry such as `"~/.config/mise/conf.d/<name>.local" = { source = "~/src/<host>/<owner>/<name>/module" }` links its module folder (a directory symlink) as a conf.d fragment.
-- A private repo needs a forge ssh key once per host: `gh auth login --git-protocol ssh` creates and uploads one for GitHub.
+- An external module repo, one kept outside the dotfiles, is cloned and linked from the untracked machine overlay `~/.config/mise/config.local.toml`, see `config.local.toml.example` for the `[bootstrap.repos]` and `[dotfiles]` entries: the first bootstrap clones it and links its module folder (a directory symlink) as a conf.d fragment, and the second run loads it.
+- An ssh url needs a forge key once per host: `gh auth login --git-protocol ssh` creates and uploads one for GitHub, an https url needs the forge CLI token instead.
 - For GitLab, `glab auth login --git-protocol ssh` sets the protocol, then `glab ssh-key add <key-file> --title <title>` uploads an existing public key.
 - The fragment's env files then load per `MISE_ENV`, so the module is enabled by listing `<name>` in the `env` list like any other.
 - The link lands inside the checkout, so name it `<name>.local`: gitignore covers `/conf.d/*.local` and `/conf.d/dotfiles-tracking.toml`, the rest of `conf.d/` is tracked.
