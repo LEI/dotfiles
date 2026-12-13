@@ -2,6 +2,6 @@
 "~/.inputrc" = { source = "inputrc", variants = [{ os = "unix" }] }
 
 [tasks."check:readline"]
-description = "Smoke check: readline loads ~/.inputrc without errors"
+description = "Readline loads ~/.inputrc without errors"
 run = '! bash -c "bind -f $HOME/.inputrc" 2>&1 | grep -q "^readline:"'
 run_windows = []

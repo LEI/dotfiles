@@ -16,7 +16,7 @@ PSQLRC = "{{ env.XDG_CONFIG_HOME | default(value=env.HOME ~ '/.config') }}/psql/
 PSQL_HISTORY = "{{ env.XDG_STATE_HOME | default(value=env.HOME ~ '/.local/state') }}/psql/history"
 
 [tasks."check:postgres"]
-description = "Smoke check: pg_activity is installed and the psqlrc is deployed"
+description = "pg_activity is installed and the psqlrc is deployed"
 run = '''
 pg_activity --version
 test -f "${XDG_CONFIG_HOME:-$HOME/.config}/psql/psqlrc"

@@ -6,6 +6,6 @@ ripgrep = { names = { winget = "BurntSushi.ripgrep.MSVC" } }
 "~/.config/ripgrep/config" = { source = "config.tera", mode = "template" }
 
 [tasks."check:ripgrep"]
-description = "Smoke check: rg is installed and accepts its config"
+description = "rg is installed and accepts its config"
 run = 'echo x | RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config" rg x >/dev/null'
 run_windows = "rg --version"

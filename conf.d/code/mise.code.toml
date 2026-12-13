@@ -5,5 +5,5 @@
 uv = "latest"
 
 [tasks."check:code"]
-description = "Smoke check: lizard and scc are installed"
+description = "Lizard and scc are installed"
 run = "lizard --version && scc --version"

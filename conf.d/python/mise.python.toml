@@ -10,5 +10,5 @@ uv = "latest"
 uv_venv_auto = "create|source"
 
 [tasks."check:python"]
-description = "Smoke check: python and uv are installed"
+description = "Python and uv are installed"
 run = "python --version && uv --version"

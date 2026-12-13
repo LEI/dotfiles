@@ -6,6 +6,6 @@ wget = { names = { dnf = "wget2-wget" } }
 "~/.wgetrc" = "wgetrc"
 
 [tasks."check:wget"]
-description = "Smoke check: wget reports no problem with ~/.wgetrc"
+description = "Wget reports no problem with ~/.wgetrc"
 run = '[ -z "$(wget --version 2>&1 >/dev/null)" ]'
 run_windows = []

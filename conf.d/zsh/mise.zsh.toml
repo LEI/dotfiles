@@ -11,6 +11,6 @@ line = '[ -f "$HOME/.config/zsh/zshrc" ] && . "$HOME/.config/zsh/zshrc"'
 position = "append"
 
 [tasks."check:zsh"]
-description = "Smoke check: the deployed zshrc and its loader line have valid syntax"
+description = "The deployed zshrc and its loader line have valid syntax"
 run = 'zsh -n "$HOME/.config/zsh/zshrc" && grep --fixed-strings --quiet ".config/zsh/zshrc" "$HOME/.zshrc"'
 run_windows = []

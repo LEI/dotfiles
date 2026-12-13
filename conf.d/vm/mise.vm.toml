@@ -7,7 +7,7 @@
 # "aqua:lima-vm/lima" = "latest"
 
 [tasks."check:vm"]
-description = "Smoke check: tart is installed on macOS, vetu on Linux"
+description = "Tart is installed on macOS, vetu on Linux"
 run = '''
 case "$(uname -s)" in
 Darwin) tart --version ;;

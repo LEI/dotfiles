@@ -7,5 +7,5 @@ go = { version = "latest", postinstall = "go install github.com/Gelio/go-global-
 _.path = "~/go/bin"
 
 [tasks."check:go"]
-description = "Smoke check: go is installed"
+description = "Go is installed"
 run = "go version"

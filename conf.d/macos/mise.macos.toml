@@ -69,7 +69,7 @@ NSAutomaticQuoteSubstitutionEnabled = false
 # value = 8
 
 [tasks."check:macos"]
-description = "Smoke check: every declared macOS default is set"
+description = "Every declared macOS default is set"
 run = "mise bootstrap macos defaults status --missing"
 
 # Selection from the Mathias Bynens .macos

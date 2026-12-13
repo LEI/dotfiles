@@ -30,6 +30,6 @@ m = "mise"
 path = 'echo "$PATH" | tr ":" "\n"'
 
 [tasks."check:sh"]
-description = "Smoke check: the deployed profile and its loader line have valid syntax"
+description = "The deployed profile and its loader line have valid syntax"
 run = 'sh -n "$HOME/.config/sh/profile" && grep --fixed-strings --quiet ".config/sh/profile" "$HOME/.profile"'
 run_windows = []

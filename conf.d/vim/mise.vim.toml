@@ -11,6 +11,6 @@ line = "if filereadable(expand('~/.config/vim/vimrc')) | source ~/.config/vim/vi
 position = "prepend"
 
 [tasks."check:vim"]
-description = "Smoke check: vim starts with the deployed vimrc without errors"
+description = "Vim starts with the deployed vimrc without errors"
 run = 'vim -es -u "$HOME/.vimrc" +"qa!" </dev/null'
 run_windows = []

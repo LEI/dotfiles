@@ -9,6 +9,6 @@ atuin = { version = "latest", os = ["linux"] }
 "~/.config/atuin/config.toml" = "config.toml"
 
 [tasks."check:atuin"]
-description = "Smoke check: atuin is installed and loads its config"
+description = "Atuin is installed and loads its config"
 run = "atuin info >/dev/null"
 run_windows = []

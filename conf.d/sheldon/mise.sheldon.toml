@@ -5,6 +5,6 @@
 "~/.config/sheldon/plugins.toml" = "plugins.toml"
 
 [tasks."check:sheldon"]
-description = "Smoke check: sheldon is installed, its config parses and the plugins are locked"
+description = "Sheldon is installed, its config parses and the plugins are locked"
 # lock clones the plugins on the first run, so the shell start only sources them
 run = "sheldon --version && sheldon --non-interactive lock"

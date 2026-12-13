@@ -8,6 +8,6 @@ line = '[ -f "$HOME/.config/bash/bashrc" ] && . "$HOME/.config/bash/bashrc"'
 position = "append"
 
 [tasks."check:bash"]
-description = "Smoke check: the deployed bashrc and its loader line have valid syntax"
+description = "The deployed bashrc and its loader line have valid syntax"
 run = 'bash -n "$HOME/.config/bash/bashrc" && grep --fixed-strings --quiet ".config/bash/bashrc" "$HOME/.bashrc"'
 run_windows = []

@@ -11,6 +11,6 @@ prompt = "Git author name"
 default = ""
 
 [tasks."check:git"]
-description = "Smoke check: git parses its config"
+description = "Git parses its config"
 run = "git config --list >/dev/null"
 run_windows = "git --version"

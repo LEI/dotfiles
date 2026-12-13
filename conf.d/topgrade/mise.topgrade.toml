@@ -12,7 +12,7 @@
 # The breaking-changes prompt makes every run exit 1 without a tty
 # So the check looks for the parse error instead of the exit code
 [tasks."check:topgrade"]
-description = "Smoke check: topgrade is installed and accepts its config"
+description = "Topgrade is installed and accepts its config"
 run = '''
 topgrade --version >/dev/null
 # Without timeout the probe below never runs and the check would pass untested

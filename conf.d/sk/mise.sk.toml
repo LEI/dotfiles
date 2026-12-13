@@ -6,6 +6,6 @@
 "aqua:skim-rs/skim" = { version = "latest", os = ["linux"] }
 
 [tasks."check:sk"]
-description = "Smoke check: sk is installed"
+description = "sk is installed"
 run = "sk --version"
 run_windows = []

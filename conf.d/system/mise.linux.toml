@@ -15,7 +15,7 @@ pre-packages = "! command -v flatpak >/dev/null || flatpak remote-add --user --i
 dns-flush = "resolvectl flush-caches"
 
 [tasks."check:system"]
-description = "Smoke check: the host-level tools are installed and no user unit failed"
+description = "The host-level tools are installed and no user unit failed"
 # Skip the unit check without systemctl or a user manager, as in containers
 run = '''
 command -v systemctl-tui

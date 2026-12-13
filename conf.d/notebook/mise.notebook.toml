@@ -4,7 +4,7 @@
 uv = "latest"
 
 [tasks."check:notebook"]
-description = "Smoke check: euporie is installed and its environment has ipykernel"
+description = "Euporie is installed and its environment has ipykernel"
 # The environment layout depends on the install mode, so look for the package in the install dir
 run = '''
 euporie-notebook --version

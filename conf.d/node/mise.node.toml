@@ -7,5 +7,5 @@ node = { version = "lts", postinstall = "npm install -g @cspell/dict-fr-fr neovi
 "npm:yarn" = "latest"
 
 [tasks."check:node"]
-description = "Smoke check: node, pnpm and yarn are installed"
+description = "Node, pnpm and yarn are installed"
 run = "node --version && pnpm --version && yarn --version"
