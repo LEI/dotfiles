@@ -21,6 +21,9 @@ command_line_tools = true
 # Always on, every profile
 # Inline modules: a config-less package tagged env = "<name>"
 jq = {}
+# rustdesk: opt-in remote desktop, a cask on macOS and a user flatpak on Linux
+"brew-cask:rustdesk" = { env = "rustdesk", os = "macos" }
+"flatpak-user:com.rustdesk.RustDesk" = { env = "rustdesk", os = "linux" }
 
 [tasks."check:env"]
 description = "Smoke check: every enabled env name matches a module, config or platform"

@@ -180,9 +180,11 @@ This variant is for a host that cannot reach the remote, or has no GitHub auth, 
 - Never added: `mermaid-cli`, which needs a npm trust policy exclusion and pulls a full Chromium.
 - `secrets`: `bitwarden-secrets-manager`.
 - `iterm2`: `it2` on macOS.
+- `rustdesk`: opt-in remote desktop, an inline module with `brew-cask:rustdesk` on macOS and `flatpak-user:com.rustdesk.RustDesk` on Linux, in no env set; the Flathub remote comes from the `system` module.
 - `system`: host scope, root-owned files, sudo and host tools, in per-platform files that auto_env loads (`macos` holds only user preferences).
   On Linux, `mise.linux.toml` holds `systemctl-tui` and `recoverpy` (Linux only per its README, it reads raw block devices and needs sudo), checked by `check:system`, which also fails when `systemctl --user --failed --no-legend` lists a unit and skips that part without `systemctl` or a user manager (containers), plus `mise.ostree.toml` for the `ostree` trait.
   On macOS, `mise.macos.toml` enables Touch ID for sudo through `/etc/pam.d/sudo_local`, checked by `check:system`.
+  `mise.linux.toml` also adds the user-scope Flathub remote in a `pre-packages` hook, skipped without `flatpak`, since mise never configures flatpak remotes.
   Both platform files define a `dns-flush` shell alias, a native `[shell_alias]` that only activated interactive shells see.
   Applying it replaces an existing `sudo_local`, so back it up first and keep a root shell open until `sudo -k; sudo true` works; deleting the file restores password-only sudo.
   `mise run system:backlight` turns the keyboard backlight on in root's preferences, which native mise never writes, with a single sudo process, from tasks only so a bootstrap never prompts for sudo, and it is unverified until applied once.
