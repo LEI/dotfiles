@@ -27,3 +27,7 @@ raw = true
 [tasks."check:system"]
 description = "Smoke check: sudo_local enables Touch ID"
 run = 'grep -q "pam_tid.so" /etc/pam.d/sudo_local'
+
+# Flush the DNS cache, interactive shells only, sudo prompts on use
+[shell_alias]
+dns-flush = "sudo killall -HUP mDNSResponder"
