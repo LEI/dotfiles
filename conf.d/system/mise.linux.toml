@@ -15,17 +15,18 @@ pre-packages = "! command -v flatpak >/dev/null || flatpak remote-add --user --i
 dns-flush = "resolvectl flush-caches"
 
 [tasks."check:system"]
-description = "The host-level tools are installed and no user unit failed"
-# Skip the unit check without systemctl or a user manager, as in containers
+description = "The host-level tools run and the user systemd manager is running"
+# Capture first so errexit sees a failure, head would hide it under sh
+# recoverpy has no version flag, its help is the cheap non-interactive run
+# Skip the manager check without systemctl or a user manager, as in containers
 run = '''
-command -v systemctl-tui
-command -v recoverpy
+version="$(systemctl-tui --version)"
+printf '%s\n' "$version" | head -n 1
+recoverpy --help >/dev/null
 command -v systemctl >/dev/null || exit 0
 systemctl --user show-environment >/dev/null 2>&1 || exit 0
-failed="$(systemctl --user --failed --no-legend)"
-[ -z "$failed" ] || {
-	echo "failed user units:" >&2
-	echo "$failed" >&2
+systemctl --user is-system-running --wait || {
+	echo "user manager not running, see systemctl --user --failed" >&2
 	exit 1
 }
 '''
