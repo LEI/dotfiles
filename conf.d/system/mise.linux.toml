@@ -6,6 +6,10 @@
 # The pypi backend installs with uv, keep the version of the python module
 uv = "latest"
 
+# mise never adds flatpak remotes, and user scope needs no polkit
+[bootstrap.hooks]
+pre-packages = "! command -v flatpak >/dev/null || flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
+
 # Flush the DNS cache, interactive shells only, needs systemd-resolved
 [shell_alias]
 dns-flush = "resolvectl flush-caches"
